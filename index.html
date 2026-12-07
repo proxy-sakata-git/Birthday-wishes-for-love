@@ -6,27 +6,19 @@
   <title>Birthday Surprise</title>
   <script src="config.js"></script>
   <style>
-    :root {
-      --dark-navy: #090e1c;
-      --cream: #f5f0e6;
-      --pinboard: #e6dfd1;
-      --ink: #18181b;
-      --gold: #f59e0b;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--dark-navy);
+      background: #070b14;
       color: #fff;
       overflow-x: hidden;
     }
 
-    /* 1. COUNTDOWN + BALLOONS + HAPPY BIRTHDAY STICKERS */
-    .stage-countdown {
+    /* Scene 1: Countdown -> Balloons & Happy Birthday */
+    .scene-countdown {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 42%, #182548 0%, #070b14 78%);
+      background: radial-gradient(circle at 50% 45%, #162244 0%, #060911 80%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -36,33 +28,28 @@
       padding: 40px 20px;
       text-align: center;
     }
-
-    .countdown-number {
-      font-size: clamp(6.5rem, 28vw, 16rem);
+    .num-giant {
+      font-size: clamp(7rem, 30vw, 17rem);
       font-weight: 900;
-      line-height: 0.92;
+      line-height: 0.9;
       letter-spacing: -6px;
-      color: #f3f4f6;
-      text-shadow: 0 0 28px rgba(251, 191, 36, 0.15);
-      transition: transform 0.35s ease, color 0.4s ease, text-shadow 0.4s ease;
+      color: #eef2ff;
       z-index: 2;
+      transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
     }
-
-    .countdown-number.glow-24 {
-      color: #ff9d3b;
-      text-shadow: 0 0 24px rgba(255, 130, 20, 0.85), 0 0 60px rgba(255, 90, 0, 0.45);
+    .num-giant.fire-24 {
+      color: #ff9933;
+      text-shadow: 0 0 25px rgba(255, 125, 15, 0.9), 0 0 65px rgba(255, 70, 0, 0.5);
     }
-
-    .countdown-caption {
+    .sub-label {
       margin-top: 14px;
       font-size: 0.85rem;
-      letter-spacing: 3.5px;
+      letter-spacing: 3px;
       text-transform: uppercase;
       color: rgba(255, 255, 255, 0.72);
       z-index: 2;
     }
-
-    .sparkle {
+    .spark {
       position: absolute;
       width: 4px;
       height: 4px;
@@ -70,10 +57,10 @@
       background: #fbbf24;
       box-shadow: 0 0 10px #f59e0b;
       opacity: 0;
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
+      transition: all 0.4s ease;
     }
-
     .balloon {
       position: absolute;
       bottom: -140px;
@@ -82,47 +69,28 @@
       border-radius: 50% 50% 46% 46%;
       opacity: 0;
       z-index: 4;
-      box-shadow: inset -8px -10px 18px rgba(0,0,0,0.25), 0 8px 18px rgba(0,0,0,0.25);
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,0.25);
     }
-
-    .balloon::before {
-      content: "";
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      width: 10px;
-      height: 18px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.35);
-      transform: rotate(-20deg);
-    }
-
     .balloon::after {
       content: "";
       position: absolute;
-      bottom: -28px;
+      bottom: -26px;
       left: 50%;
       width: 1.5px;
-      height: 28px;
+      height: 26px;
       background: rgba(255,255,255,0.5);
       transform: translateX(-50%);
     }
-
-    .balloon.launch {
-      animation: balloonRise 4.8s ease-in forwards;
-    }
-
-    @keyframes balloonRise {
-      0% { transform: translateY(0) translateX(0) rotate(-5deg); opacity: 0; }
+    .balloon.go { animation: flyUp 4.6s ease-in forwards; }
+    @keyframes flyUp {
+      0% { transform: translateY(0) rotate(-4deg); opacity: 0; }
       12% { opacity: 0.95; }
-      50% { transform: translateY(-55vh) translateX(14px) rotate(6deg); }
       88% { opacity: 0.95; }
-      100% { transform: translateY(-118vh) translateX(-10px) rotate(-4deg); opacity: 0; }
+      100% { transform: translateY(-118vh) rotate(6deg); opacity: 0; }
     }
-
-    .hb-banner {
+    .hb-letters {
       position: absolute;
-      top: 24%;
+      top: 23%;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -133,209 +101,131 @@
       z-index: 5;
       pointer-events: none;
     }
-
-    .hb-word {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .hb-char {
-      font-size: clamp(2rem, 6vw, 3.6rem);
+    .hb-word { display: inline-flex; gap: 2px; }
+    .hb-ch {
+      font-size: clamp(2rem, 6vw, 3.5rem);
       font-weight: 900;
       color: #fff;
-      text-shadow: 0 6px 20px rgba(0,0,0,0.65);
+      text-shadow: 0 6px 18px rgba(0,0,0,0.65);
       opacity: 0;
-      transform: translateY(24px) scale(0.7);
-      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(20px) scale(0.75);
+      transition: all 0.45s ease;
     }
-
-    .hb-char.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .party-sticker {
+    .hb-ch.show { opacity: 1; transform: translateY(0) scale(1); }
+    .sticker-pop {
       position: absolute;
-      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      font-size: clamp(1.8rem, 4.5vw, 2.7rem);
       opacity: 0;
-      transform: scale(0.4) rotate(-12deg);
+      transform: scale(0.4);
       transition: all 0.5s ease;
       z-index: 6;
       pointer-events: none;
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
     }
+    .sticker-pop.show { opacity: 1; transform: scale(1) rotate(var(--r, 8deg)); }
 
-    .party-sticker.show {
-      opacity: 1;
-      transform: scale(1) rotate(var(--rot, 8deg));
-    }
-
-    /* 2. CREAM HERO + LOOPED FILMSTRIP RIBBON */
-    .stage-hero {
+    /* Scene 2: Cream Hero + Looped Filmstrip */
+    .scene-hero {
       min-height: 100vh;
-      background: var(--cream);
-      color: var(--ink);
-      padding: 64px 20px 48px;
+      background: #f5f0e6;
+      color: #18181b;
+      padding: 64px 20px 44px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
       overflow: hidden;
     }
-
-    .hero-top {
-      max-width: 1020px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .hero-heading {
+    .hero-box { max-width: 1040px; width: 100%; margin: 0 auto; }
+    .hero-h1 {
       font-size: clamp(2.8rem, 8.2vw, 5.4rem);
       font-weight: 850;
       line-height: 0.98;
       letter-spacing: -2.5px;
-      color: #141416;
     }
-
-    .hero-heading .accent-name {
-      display: block;
-      color: var(--gold);
-    }
-
-    .hero-subtext {
+    .hero-h1 span { display: block; color: #f59e0b; }
+    .hero-p {
       margin-top: 16px;
       max-width: 420px;
       font-size: 0.98rem;
       line-height: 1.5;
       color: #4b5563;
     }
-
-    .ribbon-stage {
+    .ribbon-box {
       width: 100%;
       max-width: 1120px;
-      margin: 28px auto 0;
+      margin: 24px auto 0;
       position: relative;
-      height: 300px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      height: 280px;
     }
-
-    .ribbon-svg {
+    .ribbon-layer { position: relative; width: 100%; height: 100%; }
+    .strip-tile {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .ribbon-frames-layer {
-      position: relative;
-      width: 100%;
-      height: 100%;
-    }
-
-    .film-node {
-      position: absolute;
-      width: 66px;
-      height: 54px;
+      width: 64px;
+      height: 52px;
       background: #141416;
       border-radius: 5px;
-      padding: 6px 4px;
-      transform: translate(-50%, -50%) rotate(var(--ang, 0deg));
+      padding: 5px 4px;
+      transform: translate(-50%, -50%) rotate(var(--a, 0deg));
       box-shadow: 0 8px 18px rgba(0,0,0,0.22);
-      transition: transform 0.25s ease;
     }
-
-    .film-node:hover {
-      transform: translate(-50%, -50%) scale(1.22) rotate(0deg);
-      z-index: 10;
-    }
-
-    .film-node::before,
-    .film-node::after {
-      content: "▪ ▪ ▪";
-      display: block;
-      font-size: 5px;
-      letter-spacing: 2px;
-      color: rgba(255,255,255,0.65);
-      text-align: center;
-      line-height: 1;
-    }
-
-    .film-node img {
+    .strip-tile img {
       width: 100%;
-      height: 36px;
+      height: 100%;
       object-fit: cover;
       border-radius: 2px;
       display: block;
-      margin: 2px 0;
     }
 
-    /* 3. HEART-PINNED POLAROID BOARD */
-    .stage-polaroids {
+    /* Scene 3: Heart-Pinned Polaroids */
+    .scene-polaroids {
       min-height: 100vh;
-      background: var(--pinboard);
-      color: var(--ink);
+      background: #e6dfd1;
+      color: #18181b;
       padding: 64px 20px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    .polaroid-grid {
-      max-width: 1020px;
+    .polaroid-wall {
+      max-width: 1040px;
       width: 100%;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 30px;
-      align-items: start;
     }
-
-    .polaroid-item {
+    .p-card {
       background: #fff;
       padding: 10px 10px 30px;
       border-radius: 3px;
       box-shadow: 0 14px 28px rgba(0,0,0,0.22);
       position: relative;
       text-align: center;
-      transform: rotate(var(--base-rot, 0deg)) translateY(var(--drift-y, 0px));
-      transition: transform 0.25s ease;
+      transform: rotate(var(--rot, 0deg)) translateY(var(--dy, 0px));
     }
-
-    .polaroid-item:hover {
-      transform: rotate(0deg) scale(1.05);
-      z-index: 8;
-    }
-
-    .pin-heart {
+    .p-heart {
       position: absolute;
       top: -13px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 1.4rem;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+      font-size: 1.35rem;
     }
-
-    .polaroid-item img {
+    .p-card img {
       width: 100%;
       aspect-ratio: 4 / 5;
       object-fit: cover;
       display: block;
       margin-bottom: 10px;
     }
-
-    .polaroid-label {
-      font-family: "Comic Sans MS", "Bradley Hand", cursive, sans-serif;
-      font-size: 0.96rem;
+    .p-cap {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-size: 0.95rem;
       color: #1f2937;
     }
 
-    /* 4. SPIRAL SKETCHBOOK (COVER -> OPEN PAGES -> BACK) */
-    .stage-sketchbook {
+    /* Scene 4: Spiral Sketchbook */
+    .scene-book {
       min-height: 100vh;
-      background: #0b1024;
+      background: #090e22;
       padding: 64px 20px;
       display: flex;
       flex-direction: column;
@@ -343,19 +233,10 @@
       justify-content: center;
       gap: 20px;
     }
-
-    .book-wrapper {
-      width: 100%;
-      max-width: 820px;
-      position: relative;
-      display: flex;
-      justify-content: center;
-    }
-
     .book-cover {
       width: 100%;
       max-width: 420px;
-      min-height: 460px;
+      min-height: 440px;
       background: linear-gradient(145deg, #fbf7ee, #efe6d5);
       color: #1f2937;
       border-radius: 4px 16px 16px 4px;
@@ -368,8 +249,7 @@
       justify-content: space-between;
       cursor: pointer;
     }
-
-    .spiral-col {
+    .spiral-bar {
       position: absolute;
       left: -10px;
       top: 18px;
@@ -378,106 +258,57 @@
       flex-direction: column;
       justify-content: space-between;
     }
-
-    .spiral-coil {
-      width: 20px;
-      height: 8px;
-      border-radius: 999px;
-      background: #374151;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.45);
-    }
-
-    .sketch-sticker-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 1.6rem;
-    }
-
-    .sketch-cover-title {
+    .spiral-ring { width: 20px; height: 8px; border-radius: 999px; background: #374151; }
+    .cover-row { display: flex; justify-content: space-between; font-size: 1.5rem; }
+    .cover-title {
       text-align: center;
       background: #fffbeb;
       border: 2px dashed #d97706;
       border-radius: 10px;
       padding: 16px;
-      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
       font-weight: 900;
       letter-spacing: 2px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
     }
-
-    .book-spread {
+    .book-open {
       display: none;
       width: 100%;
+      max-width: 820px;
       background: #faf6ed;
       color: #1f2937;
       border-radius: 12px;
       padding: 24px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-      position: relative;
     }
-
-    .book-spread.active {
-      display: block;
-    }
-
-    .spread-grid {
+    .book-open.active { display: block; }
+    .spread-two {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 20px;
-      position: relative;
     }
-
-    .book-page {
+    .sheet {
       background: #fffdf9;
       border: 1px solid #e6decb;
       border-radius: 8px;
       padding: 18px;
-      min-height: 280px;
-      box-shadow: inset 0 0 24px rgba(180, 155, 110, 0.12);
+      min-height: 260px;
     }
-
-    .book-page-photos {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-
-    .book-page-photos img {
-      width: 110px;
-      height: 110px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 3px solid #fff;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.16);
-    }
-
-    .book-controls {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .action-btn {
-      background: var(--gold);
+    .sheet-pics { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .sheet-pics img { width: 108px; height: 108px; object-fit: cover; border-radius: 6px; }
+    .book-btns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      background: #f59e0b;
       color: #111827;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
     }
+    .btn.alt { background: #e5e7eb; }
 
-    .action-btn.secondary {
-      background: #e5e7eb;
-      color: #111827;
-    }
-
-    /* 5. STARRY 3D PARALLAX GALLERY */
-    .stage-stars {
+    /* Scene 5: Starry Night Gallery */
+    .scene-stars {
       min-height: 100vh;
       background: radial-gradient(circle at 50% 45%, #162246 0%, #04060e 82%);
       padding: 64px 20px;
@@ -488,38 +319,27 @@
       align-items: center;
       justify-content: center;
     }
-
-    .star-particle {
-      position: absolute;
-      border-radius: 50%;
-      background: #fff;
-      pointer-events: none;
-    }
-
-    .star-field-cards {
+    .star-pt { position: absolute; border-radius: 50%; background: #fff; pointer-events: none; }
+    .star-grid {
       position: relative;
       z-index: 2;
-      max-width: 1020px;
+      max-width: 1040px;
       width: 100%;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 24px;
       margin-top: 26px;
-      perspective: 900px;
     }
-
-    .space-card {
+    .star-card {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(6px);
       border-radius: 10px;
       padding: 8px;
       text-align: center;
-      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--py, 0px));
-      transition: transform 0.2s ease-out;
+      transform: translateY(var(--sy, 0px));
+      transition: transform 0.2s ease;
     }
-
-    .space-card img {
+    .star-card img {
       width: 100%;
       aspect-ratio: 4 / 5;
       object-fit: cover;
@@ -527,369 +347,257 @@
       display: block;
       margin-bottom: 8px;
     }
-
-    .space-card span {
-      font-size: 0.86rem;
-      color: #f3f4f6;
-    }
   </style>
 </head>
 <body>
 
-  <!-- SCENE 1: COUNTDOWN + BALLOONS + STICKERS -->
-  <section class="stage-countdown" id="stage-countdown">
-    <div class="party-sticker" id="stk-cake" style="top:16%; left:14%; --rot:-12deg;">🎂</div>
-    <div class="party-sticker" id="stk-gift" style="top:18%; right:15%; --rot:14deg;">🎁</div>
-    <div class="party-sticker" id="stk-popper" style="bottom:20%; left:16%; --rot:10deg;">🎉</div>
-    <div class="party-sticker" id="stk-sparkle" style="bottom:20%; right:16%; --rot:-10deg;">✨</div>
-
-    <div class="hb-banner" id="hb-banner"></div>
-    <div class="countdown-number" id="countdown-num">25</div>
-    <div class="countdown-caption" id="countdown-caption">COUNTING THE YEARS</div>
+  <section class="scene-countdown">
+    <div class="sticker-pop" id="s1" style="top:16%; left:14%; --r:-12deg;">🎂</div>
+    <div class="sticker-pop" id="s2" style="top:18%; right:15%; --r:14deg;">🎁</div>
+    <div class="sticker-pop" id="s3" style="bottom:20%; left:16%; --r:10deg;">🎉</div>
+    <div class="sticker-pop" id="s4" style="bottom:20%; right:16%; --r:-10deg;">✨</div>
+    <div class="hb-letters" id="hb-letters"></div>
+    <div class="num-giant" id="num-giant">25</div>
+    <div class="sub-label" id="sub-label">COUNTING THE YEARS</div>
   </section>
 
-  <!-- SCENE 2: CREAM HERO + LOOPED FILMSTRIP RIBBON -->
-  <section class="stage-hero" id="stage-hero">
-    <div class="hero-top">
-      <h1 class="hero-heading" id="hero-heading"></h1>
-      <p class="hero-subtext" id="hero-subtext"></p>
+  <section class="scene-hero">
+    <div class="hero-box">
+      <h1 class="hero-h1" id="hero-h1"></h1>
+      <p class="hero-p" id="hero-p"></p>
     </div>
-
-    <div class="ribbon-stage">
-      <svg class="ribbon-svg" viewBox="0 0 1000 300" preserveAspectRatio="none">
-        <path
-          d="M 20 220 C 200 260, 340 210, 470 130 C 550 80, 620 120, 560 175 C 510 220, 440 165, 520 115 C 630 50, 810 150, 980 95"
-          fill="none"
-          stroke="#18181b"
-          stroke-width="34"
-          stroke-linecap="round"
-          opacity="0.12"
-        />
-      </svg>
-      <div class="ribbon-frames-layer" id="ribbon-frames-layer"></div>
+    <div class="ribbon-box">
+      <div class="ribbon-layer" id="ribbon-layer"></div>
     </div>
   </section>
 
-  <!-- SCENE 3: HEART-PINNED POLAROIDS -->
-  <section class="stage-polaroids" id="stage-polaroids">
-    <div class="polaroid-grid" id="polaroid-grid"></div>
+  <section class="scene-polaroids">
+    <div class="polaroid-wall" id="polaroid-wall"></div>
   </section>
 
-  <!-- SCENE 4: SPIRAL SKETCHBOOK -->
-  <section class="stage-sketchbook" id="stage-sketchbook">
-    <div class="book-wrapper">
-      <!-- Cover view -->
-      <div class="book-cover" id="book-cover" title="Tap to open Sketchbook">
-        <div class="spiral-col" id="cover-spiral"></div>
-        <div class="sketch-sticker-row">
-          <span>📷</span>
-          <span>🌙</span>
-          <span>🍒</span>
-        </div>
-        <div class="sketch-cover-title" id="sketchbook-cover-title">Sketchbook</div>
-        <div class="sketch-sticker-row">
-          <span>🌸</span>
-          <span>✨</span>
-          <span>💌</span>
-        </div>
-      </div>
-
-      <!-- Open pages view -->
-      <div class="book-spread" id="book-spread">
-        <div class="spread-grid" id="spread-grid"></div>
-      </div>
+  <section class="scene-book">
+    <div class="book-cover" id="book-cover">
+      <div class="spiral-bar" id="spiral-bar"></div>
+      <div class="cover-row"><span>📷</span><span>🌙</span><span>🍒</span></div>
+      <div class="cover-title" id="cover-title">Sketchbook</div>
+      <div class="cover-row"><span>🌸</span><span>✨</span><span>💌</span></div>
     </div>
-
-    <div class="book-controls">
-      <button class="action-btn secondary" id="toggle-cover-btn">Cover / Pages</button>
-      <button class="action-btn" id="prev-spread-btn">← Prev</button>
-      <button class="action-btn" id="next-spread-btn">Next →</button>
-      <span id="spread-status" style="font-size:0.9rem; opacity:0.85;"></span>
+    <div class="book-open" id="book-open">
+      <div class="spread-two" id="spread-two"></div>
+    </div>
+    <div class="book-btns">
+      <button class="btn alt" id="btn-cover">Cover / Pages</button>
+      <button class="btn" id="btn-prev">← Prev</button>
+      <button class="btn" id="btn-next">Next →</button>
+      <span id="book-info" style="font-size:0.9rem; opacity:0.85;"></span>
     </div>
   </section>
 
-  <!-- SCENE 5: STARRY 3D PARALLAX GALLERY -->
-  <section class="stage-stars" id="stage-stars">
-    <h2 style="position:relative; z-index:2; font-size:clamp(1.7rem,4.5vw,2.6rem);">
-      Memories in the Stars
-    </h2>
-    <div class="star-field-cards" id="star-field-cards"></div>
+  <section class="scene-stars" id="scene-stars">
+    <h2 style="position:relative; z-index:2; font-size:clamp(1.7rem,4.5vw,2.6rem);">Memories in the Stars</h2>
+    <div class="star-grid" id="star-grid"></div>
   </section>
 
   <script>
-    const fallback = CONFIG.fallbackImage || "photos1.jpg";
-    const safePhoto = (src) => src || fallback;
+    const cfg = (typeof CONFIG !== "undefined" && CONFIG) ? CONFIG : {};
+    const fallback = cfg.fallbackImage || "photos1.jpg";
+    const safeSrc = (u) => u || fallback;
 
     document.addEventListener("error", (e) => {
-      if (e.target.tagName === "IMG" && e.target.dataset.fbDone !== "1") {
-        e.target.dataset.fbDone = "1";
+      if (e.target.tagName === "IMG" && e.target.dataset.fb !== "1") {
+        e.target.dataset.fb = "1";
         e.target.src = fallback;
       }
     }, true);
 
-    const photos = Array.isArray(CONFIG.photos) && CONFIG.photos.length
-      ? CONFIG.photos
-      : [{ src: fallback, caption: CONFIG.personName || "Memory" }];
+    const photos = Array.isArray(cfg.photos) && cfg.photos.length
+      ? cfg.photos
+      : [{ src: fallback, caption: cfg.personName || "Sweety" }];
 
-    const personName = CONFIG.personName || "Sweety";
-    const fromAge = CONFIG.fromAge ?? 24;
-    const toAge = CONFIG.toAge ?? 25;
-    const greetingTitle = CONFIG.greetingTitle || "Happy Birthday";
-    const subMessage = CONFIG.subMessage || "";
-    const sketchbookTitle = CONFIG.sketchbookTitle || "Sketchbook";
+    const personName = cfg.personName || "Sweety";
+    const fromAge = cfg.fromAge ?? 24;
+    const toAge = cfg.toAge ?? 25;
+    const greetingTitle = cfg.greetingTitle || "Happy Birthday";
+    const subMessage = cfg.subMessage || "May this year bring you closer to everything you're chasing.";
+    const sketchbookTitle = cfg.sketchbookTitle || "Sketchbook";
 
     document.title = `${greetingTitle} ${personName}`;
-    document.getElementById("hero-heading").innerHTML =
-      `${greetingTitle}<span class="accent-name">${personName}</span>`;
-    document.getElementById("hero-subtext").textContent = subMessage;
-    document.getElementById("sketchbook-cover-title").textContent = sketchbookTitle;
+    document.getElementById("hero-h1").innerHTML = `${greetingTitle}<span>${personName}</span>`;
+    document.getElementById("hero-p").textContent = subMessage;
+    document.getElementById("cover-title").textContent = sketchbookTitle;
 
-    // 1. Countdown 25 -> 24 (glow) -> 25 + balloons + stickers
-    const numEl = document.getElementById("countdown-num");
-    const capEl = document.getElementById("countdown-caption");
-    const countdownStage = document.getElementById("stage-countdown");
-    const hbBanner = document.getElementById("hb-banner");
+    // 1. Countdown 25 -> 24 -> 25 + Balloons + Happy Birthday
+    const numEl = document.getElementById("num-giant");
+    const subEl = document.getElementById("sub-label");
+    const cdSec = document.querySelector(".scene-countdown");
+    const hbBox = document.getElementById("hb-letters");
 
-    // Build animated letters for greetingTitle
-    greetingTitle.split(" ").forEach((word) => {
-      const wordSpan = document.createElement("span");
-      wordSpan.className = "hb-word";
-      word.split("").forEach((ch) => {
-        const charSpan = document.createElement("span");
-        charSpan.className = "hb-char";
-        charSpan.textContent = ch;
-        wordSpan.appendChild(charSpan);
+    greetingTitle.split(" ").forEach((w) => {
+      const ws = document.createElement("span");
+      ws.className = "hb-word";
+      w.split("").forEach((c) => {
+        const cs = document.createElement("span");
+        cs.className = "hb-ch";
+        cs.textContent = c;
+        ws.appendChild(cs);
       });
-      hbBanner.appendChild(wordSpan);
+      hbBox.appendChild(ws);
     });
 
-    // Sparkles around number
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 16; i++) {
       const sp = document.createElement("div");
-      sp.className = "sparkle";
-      sp.style.left = `${35 + ((i * 19) % 30)}%`;
-      sp.style.top = `${36 + ((i * 23) % 28)}%`;
-      countdownStage.appendChild(sp);
+      sp.className = "spark";
+      sp.style.left = `${36 + ((i * 17) % 28)}%`;
+      sp.style.top = `${38 + ((i * 21) % 24)}%`;
+      cdSec.appendChild(sp);
     }
 
-    // Balloons
-    const colors = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#f472b6", "#c084fc"];
+    const bColors = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#f472b6", "#c084fc"];
     for (let i = 0; i < 14; i++) {
       const b = document.createElement("div");
       b.className = "balloon";
       b.style.left = `${4 + i * 7}%`;
-      b.style.background = colors[i % colors.length];
+      b.style.background = bColors[i % bColors.length];
       b.style.animationDelay = `${2.2 + i * 0.14}s`;
-      countdownStage.appendChild(b);
+      cdSec.appendChild(b);
     }
 
     numEl.textContent = toAge;
-    capEl.textContent = "COUNTING THE YEARS";
-
     setTimeout(() => {
       numEl.textContent = fromAge;
-      numEl.classList.add("glow-24");
-      document.querySelectorAll(".sparkle").forEach((s, i) => {
+      numEl.classList.add("fire-24");
+      document.querySelectorAll(".spark").forEach((s, i) => {
         s.style.opacity = "0.9";
-        s.style.transform = `translate(${(i % 2 === 0 ? 1 : -1) * (12 + i * 2)}px, ${((i % 3) - 1) * 18}px)`;
+        s.style.transform = `translate(${(i % 2 === 0 ? 1 : -1) * 18}px, ${((i % 3) - 1) * 16}px)`;
       });
     }, 1100);
 
     setTimeout(() => {
-      numEl.classList.remove("glow-24");
+      numEl.classList.remove("fire-24");
       numEl.textContent = toAge;
-      capEl.textContent = `HAPPY ${toAge}, ${personName.toUpperCase()}!`;
-      document.querySelectorAll(".sparkle").forEach((s) => (s.style.opacity = "0"));
-      document.querySelectorAll(".balloon").forEach((b) => b.classList.add("launch"));
-      document.querySelectorAll(".party-sticker").forEach((st, idx) => {
-        setTimeout(() => st.classList.add("show"), 200 + idx * 140);
-      });
-      document.querySelectorAll(".hb-char").forEach((ch, idx) => {
-        setTimeout(() => ch.classList.add("show"), 250 + idx * 55);
-      });
+      subEl.textContent = `HAPPY ${toAge}, ${String(personName).toUpperCase()}!`;
+      document.querySelectorAll(".spark").forEach((s) => (s.style.opacity = "0"));
+      document.querySelectorAll(".balloon").forEach((b) => b.classList.add("go"));
+      document.querySelectorAll(".sticker-pop").forEach((st, i) => setTimeout(() => st.classList.add("show"), 200 + i * 140));
+      document.querySelectorAll(".hb-ch").forEach((ch, i) => setTimeout(() => ch.classList.add("show"), 250 + i * 55));
     }, 2200);
 
-    // 2. Looped Filmstrip Ribbon along a wave + loop path
-    const ribbonLayer = document.getElementById("ribbon-frames-layer");
-    const totalNodes = 18;
-    for (let i = 0; i < totalNodes; i++) {
-      const t = i / (totalNodes - 1);
-      // Wave + central loop parametric curve
-      const loopAngle = (t - 0.52) * Math.PI * 3.4;
+    // 2. Looped Filmstrip
+    const ribbonLayer = document.getElementById("ribbon-layer");
+    for (let i = 0; i < 18; i++) {
+      const t = i / 17;
+      const loopAng = (t - 0.52) * Math.PI * 3.4;
       const inLoop = Math.abs(t - 0.52) < 0.24 ? 1 : 0;
-      const xPct = 6 + t * 88 + inLoop * Math.cos(loopAngle) * 7;
-      const baseY = 72 - Math.sin(t * Math.PI * 1.35) * 28;
-      const yPct = baseY + inLoop * Math.sin(loopAngle) * 22;
-      const rotDeg = Math.cos(t * Math.PI * 2.2) * 18;
-
+      const xPct = 6 + t * 88 + inLoop * Math.cos(loopAng) * 7;
+      const yPct = (72 - Math.sin(t * Math.PI * 1.35) * 28) + inLoop * Math.sin(loopAng) * 22;
+      const ang = Math.cos(t * Math.PI * 2.2) * 18;
       const p = photos[i % photos.length];
-      const node = document.createElement("div");
-      node.className = "film-node";
-      node.style.left = `${xPct}%`;
-      node.style.top = `${yPct}%`;
-      node.style.setProperty("--ang", `${rotDeg}deg`);
-      node.innerHTML = `<img src="${safePhoto(p.src)}" alt="${p.caption || ""}">`;
-      ribbonLayer.appendChild(node);
+      const tile = document.createElement("div");
+      tile.className = "strip-tile";
+      tile.style.left = `${xPct}%`;
+      tile.style.top = `${yPct}%`;
+      tile.style.setProperty("--a", `${ang}deg`);
+      tile.innerHTML = `<img src="${safeSrc(p.src)}" alt="${p.caption || ""}">`;
+      ribbonLayer.appendChild(tile);
     }
 
-    // 3. Heart-Pinned Polaroids + gentle idle drift
-    const polaroidGrid = document.getElementById("polaroid-grid");
-    const polaroidEls = [];
-    photos.forEach((p, idx) => {
-      const item = document.createElement("div");
-      item.className = "polaroid-item";
-      const deg = ((idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 2));
-      item.style.setProperty("--base-rot", `${deg}deg`);
-      item.innerHTML = `
-        <div class="pin-heart">❤️</div>
-        <img src="${safePhoto(p.src)}" alt="${p.caption || ""}">
-        <div class="polaroid-label">${p.caption || ""}</div>
-      `;
-      polaroidGrid.appendChild(item);
-      polaroidEls.push({ el: item, phase: idx * 0.9 });
-    });
-
-    // 4. Spiral Sketchbook (Cover <-> Open Spreads)
-    const coverSpiral = document.getElementById("cover-spiral");
-    for (let i = 0; i < 16; i++) {
-      const coil = document.createElement("div");
-      coil.className = "spiral-coil";
-      coverSpiral.appendChild(coil);
-    }
-
-    function buildSpreads() {
-      if (CONFIG.autoFillSketchbook) {
-        const chunk = Math.max(1, Number(CONFIG.photosPerSketchPage) || 2);
-        const list = [];
-        for (let i = 0; i < photos.length; i += chunk) {
-          const slice = photos.slice(i, i + chunk);
-          list.push({
-            leftText: `Page ${Math.floor(i / chunk) + 1} — Special memories with ${personName}.`,
-            rightText: slice.map((x) => x.caption).filter(Boolean).join(" • ") || subMessage,
-            images: slice.map((x) => safePhoto(x.src))
-          });
-        }
-        return list;
-      }
-      return Array.isArray(CONFIG.sketchbookPages) && CONFIG.sketchbookPages.length
-        ? CONFIG.sketchbookPages
-        : [{ leftText: subMessage, rightText: "", images: [safePhoto(photos[0].src)] }];
-    }
-
-    const spreads = buildSpreads();
-    let spreadIdx = 0;
-    let isOpen = false;
-
-    const bookCover = document.getElementById("book-cover");
-    const bookSpread = document.getElementById("book-spread");
-    const spreadGrid = document.getElementById("spread-grid");
-    const spreadStatus = document.getElementById("spread-status");
-
-    function renderBookView() {
-      if (!isOpen) {
-        bookCover.style.display = "flex";
-        bookSpread.classList.remove("active");
-        spreadStatus.textContent = "Cover (Tap to open)";
-      } else {
-        bookCover.style.display = "none";
-        bookSpread.classList.add("active");
-        const sp = spreads[spreadIdx];
-        const imgs = (sp.images || [])
-          .map((src) => `<img src="${safePhoto(src)}" alt="">`)
-          .join("");
-        spreadGrid.innerHTML = `
-          <div class="book-page">
-            <p style="line-height:1.65;">${sp.leftText || ""}</p>
-            <div class="book-page-photos">${imgs}</div>
-          </div>
-          <div class="book-page">
-            <p style="line-height:1.65; font-style:italic;">${sp.rightText || ""}</p>
-          </div>
-        `;
-        spreadStatus.textContent = `Spread ${spreadIdx + 1} of ${spreads.length}`;
-      }
-    }
-
-    renderBookView();
-    bookCover.onclick = () => {
-      isOpen = true;
-      renderBookView();
-    };
-    document.getElementById("toggle-cover-btn").onclick = () => {
-      isOpen = !isOpen;
-      renderBookView();
-    };
-    document.getElementById("prev-spread-btn").onclick = () => {
-      isOpen = true;
-      spreadIdx = (spreadIdx - 1 + spreads.length) % spreads.length;
-      renderBookView();
-    };
-    document.getElementById("next-spread-btn").onclick = () => {
-      isOpen = true;
-      spreadIdx = (spreadIdx + 1) % spreads.length;
-      renderBookView();
-    };
-
-    // 5. Starry Night + 3D Tilt / Parallax Cards
-    const starsStage = document.getElementById("stage-stars");
-    for (let i = 0; i < 85; i++) {
-      const dot = document.createElement("div");
-      dot.className = "star-particle";
-      const size = (i % 3) + 1.5;
-      dot.style.width = `${size}px`;
-      dot.style.height = `${size}px`;
-      dot.style.left = `${(i * 41) % 100}%`;
-      dot.style.top = `${(i * 59) % 100}%`;
-      dot.style.opacity = `${0.25 + ((i % 8) * 0.09)}`;
-      starsStage.appendChild(dot);
-    }
-
-    const starFieldCards = document.getElementById("star-field-cards");
-    const spaceCards = [];
+    // 3. Polaroids with heart pins
+    const pWall = document.getElementById("polaroid-wall");
+    const pList = [];
     photos.forEach((p, idx) => {
       const card = document.createElement("div");
-      card.className = "space-card";
+      card.className = "p-card";
+      card.style.setProperty("--rot", `${(idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 2)}deg`);
       card.innerHTML = `
-        <img src="${safePhoto(p.src)}" alt="${p.caption || ""}">
-        <span>${p.caption || ""}</span>
+        <div class="p-heart">❤️</div>
+        <img src="${safeSrc(p.src)}" alt="${p.caption || ""}">
+        <div class="p-cap">${p.caption || ""}</div>
       `;
-      starFieldCards.appendChild(card);
-      spaceCards.push({ el: card, idx });
+      pWall.appendChild(card);
+      pList.push({ el: card, ph: idx * 0.9 });
     });
 
-    function updateTilt(nx, ny) {
-      spaceCards.forEach(({ el, idx }) => {
-        const depth = ((idx % 3) + 1) * 5;
-        el.style.setProperty("--rx", `${(-ny * depth).toFixed(1)}deg`);
-        el.style.setProperty("--ry", `${(nx * depth).toFixed(1)}deg`);
-        el.style.setProperty("--py", `${(ny * depth * 1.4).toFixed(1)}px`);
-      });
+    // 4. Sketchbook
+    const spBar = document.getElementById("spiral-bar");
+    for (let i = 0; i < 16; i++) {
+      const r = document.createElement("div");
+      r.className = "spiral-ring";
+      spBar.appendChild(r);
     }
 
-    starsStage.addEventListener("mousemove", (e) => {
-      const rect = starsStage.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      updateTilt(nx, ny);
+    const pages = Array.isArray(cfg.sketchbookPages) && cfg.sketchbookPages.length
+      ? cfg.sketchbookPages
+      : [{
+          leftNote: subMessage,
+          rightNote: photos.map((x) => x.caption).filter(Boolean).join(" • "),
+          photos: photos.slice(0, 2).map((x) => x.src)
+        }];
+
+    let pIdx = 0;
+    let openBook = false;
+    const coverEl = document.getElementById("book-cover");
+    const openEl = document.getElementById("book-open");
+    const spreadEl = document.getElementById("spread-two");
+    const infoEl = document.getElementById("book-info");
+
+    function drawBook() {
+      if (!openBook) {
+        coverEl.style.display = "flex";
+        openEl.classList.remove("active");
+        infoEl.textContent = "Cover (Tap to open)";
+      } else {
+        coverEl.style.display = "none";
+        openEl.classList.add("active");
+        const cur = pages[pIdx];
+        const imgs = (cur.photos || []).map((s) => `<img src="${safeSrc(s)}" alt="">`).join("");
+        spreadEl.innerHTML = `
+          <div class="sheet">
+            <p style="line-height:1.6;">${cur.leftNote || ""}</p>
+            <div class="sheet-pics">${imgs}</div>
+          </div>
+          <div class="sheet">
+            <p style="line-height:1.6; font-style:italic;">${cur.rightNote || ""}</p>
+          </div>
+        `;
+        infoEl.textContent = `Page ${pIdx + 1} / ${pages.length}`;
+      }
+    }
+
+    drawBook();
+    coverEl.onclick = () => { openBook = true; drawBook(); };
+    document.getElementById("btn-cover").onclick = () => { openBook = !openBook; drawBook(); };
+    document.getElementById("btn-prev").onclick = () => { openBook = true; pIdx = (pIdx - 1 + pages.length) % pages.length; drawBook(); };
+    document.getElementById("btn-next").onclick = () => { openBook = true; pIdx = (pIdx + 1) % pages.length; drawBook(); };
+
+    // 5. Starry Gallery
+    const starSec = document.getElementById("scene-stars");
+    for (let i = 0; i < 80; i++) {
+      const pt = document.createElement("div");
+      pt.className = "star-pt";
+      const sz = (i % 3) + 1.5;
+      pt.style.width = `${sz}px`;
+      pt.style.height = `${sz}px`;
+      pt.style.left = `${(i * 41) % 100}%`;
+      pt.style.top = `${(i * 59) % 100}%`;
+      pt.style.opacity = `${0.25 + ((i % 8) * 0.09)}`;
+      starSec.appendChild(pt);
+    }
+
+    const starGrid = document.getElementById("star-grid");
+    const sCards = [];
+    photos.forEach((p, idx) => {
+      const c = document.createElement("div");
+      c.className = "star-card";
+      c.innerHTML = `<img src="${safeSrc(p.src)}" alt="${p.caption || ""}"><span>${p.caption || ""}</span>`;
+      starGrid.appendChild(c);
+      sCards.push({ el: c, ph: idx * 0.8 });
     });
 
-    starsStage.addEventListener("touchmove", (e) => {
-      if (!e.touches.length) return;
-      const t = e.touches[0];
-      const rect = starsStage.getBoundingClientRect();
-      const nx = ((t.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((t.clientY - rect.top) / rect.height - 0.5) * 2;
-      updateTilt(nx, ny);
-    }, { passive: true });
-
-    // Subtle continuous drift for Polaroids
-    let tick = 0;
+    let t = 0;
     setInterval(() => {
-      tick += 0.08;
-      polaroidEls.forEach(({ el, phase }) => {
-        const dy = Math.sin(tick + phase) * 5;
-        el.style.setProperty("--drift-y", `${dy.toFixed(1)}px`);
-      });
+      t += 0.08;
+      pList.forEach(({ el, ph }) => el.style.setProperty("--dy", `${(Math.sin(t + ph) * 5).toFixed(1)}px`));
+      sCards.forEach(({ el, ph }) => el.style.setProperty("--sy", `${(Math.cos(t + ph) * 6).toFixed(1)}px`));
     }, 60);
   </script>
 </body>
