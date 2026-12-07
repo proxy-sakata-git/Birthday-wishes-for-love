@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #0a1026;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ================= SECTION 1: COUNTDOWN & BALLOONS ================= */
+    .sec-countdown {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 45%, #16224a 0%, #090e20 75%, #050812 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .digit-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+    .big-digit {
+      font-size: clamp(7rem, 26vw, 16rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -6px;
+      color: rgba(235, 240, 255, 0.88);
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), filter 0.35s ease, color 0.4s ease, text-shadow 0.4s ease;
+    }
+    .big-digit.rolling {
+      filter: blur(5px);
+      transform: scaleY(1.18);
+    }
+    .big-digit.ember-glow {
+      color: #ff9d3b;
+      text-shadow:
+        0 0 18px rgba(255, 130, 20, 0.95),
+        0 0 42px rgba(255, 85, 0, 0.75),
+        0 0 85px rgba(255, 50, 0, 0.45);
+      animation: emberPulse 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes emberPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+    .count-sub {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      z-index: 3;
+    }
+    .replay-btn {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
+      z-index: 10;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .spark-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffd166;
+      box-shadow: 0 0 10px #ff9f1c;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 4;
+    }
+    .balloon-svg {
+      position: absolute;
+      bottom: -160px;
+      width: 64px;
+      height: 115px;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .balloon-svg.rise {
+      animation: balloonFloat 5.2s cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
+    }
+    @keyframes balloonFloat {
+      0% { transform: translateY(0) translateX(0) rotate(-4deg); opacity: 0; }
+      10% { opacity: 1; }
+      45% { transform: translateY(-52vh) translateX(14px) rotate(5deg); }
+      85% { opacity: 1; }
+      100% { transform: translateY(-118vh) translateX(-10px) rotate(-4deg); opacity: 0; }
+    }
+    .hb-overlay {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 16px;
+      width: 92%;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .hb-word { display: inline-flex; gap: 2px; }
+    .hb-letter {
+      font-size: clamp(2.1rem, 6.2vw, 3.8rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(28px) scale(0.7);
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hb-letter.in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .badge-icon {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      opacity: 0;
+      transform: scale(0.4) rotate(-12deg);
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 7;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
+    }
+    .badge-icon.in {
+      opacity: 1;
+      transform: scale(1) rotate(var(--r, 10deg));
+    }
+
+    /* ================= SECTION 2: CREAM HERO + LOOPED FILMSTRIP ================= */
+    .sec-hero {
+      min-height: 100vh;
+      background: #f3efe6;
+      color: #161618;
+      padding: 64px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-wrap {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hero-title {
+      font-size: clamp(2.9rem, 8vw, 5.5rem);
+      font-weight: 800;
+      line-height: 0.97;
+      letter-spacing: -2.5px;
+      color: #141416;
+    }
+    .hero-title .gold-name {
+      display: block;
+      color: #f59e0b;
+    }
+    .hero-sub {
+      margin-top: 16px;
+      max-width: 400px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #4b5563;
+    }
+    .film-ribbon-box {
+      width: 100%;
+      max-width: 1160px;
+      margin: 18px auto 0;
+      position: relative;
+      height: 310px;
+    }
+    .film-ribbon-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .film-nodes {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .film-cell {
+      position: absolute;
+      width: 68px;
+      height: 54px;
+      background: #141416;
+      border-radius: 4px;
+      padding: 6px 4px;
+      transform: translate(-50%, -50%) rotate(var(--deg, 0deg));
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.25s ease;
+    }
+    .film-cell:hover {
+      transform: translate(-50%, -50%) scale(1.25) rotate(0deg);
+      z-index: 12;
+    }
+    .film-cell::before,
+    .film-cell::after {
+      content: "▪ ▪ ▪ ▪";
+      display: block;
+      font-size: 5px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      line-height: 1;
+    }
+    .film-cell img {
+      width: 100%;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+      margin: 2px 0;
+    }
+
+    /* ================= SECTION 3: HEART-PINNED POLAROIDS ================= */
+    .sec-polaroids {
+      min-height: 100vh;
+      background: #e6dfd1;
+      color: #18181b;
+      padding: 68px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .polaroid-board {
+      max-width: 1080px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 32px 26px;
+      align-items: start;
+    }
+    .polaroid-card {
+      background: #ffffff;
+      padding: 10px 10px 28px;
+      border-radius: 3px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
+      position: relative;
+      text-align: center;
+      transform: rotate(var(--rot, 0deg)) translateY(var(--floatY, 0px));
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) scale(1.05);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.28);
+      z-index: 10;
+    }
+    .heart-pin-svg {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.28));
+    }
+    .polaroid-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 10px;
+      background: #ddd6c8;
+    }
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.1;
+    }
+
+    /* ================= SECTION 4: SPIRAL SKETCHBOOK ================= */
+    .sec-sketchbook {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 45%, #152046 0%, #090e22 80%);
+      padding: 64px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      perspective: 1400px;
+    }
+    .book-stage {
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    /* Front & Back Covers */
+    .notebook-cover {
+      width: 100%;
+      max-width: 400px;
+      min-height: 470px;
+      background: #f5efe2;
+      color: #1f2937;
+      border-radius: 4px 16px 16px 4px;
+      padding: 26px 24px 26px 44px;
+      position: relative;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+      border-left: 10px solid #cfc0a7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.35s ease;
+    }
+    .notebook-cover:hover { transform: translateY(-4px); }
+    .notebook-cover.back-style {
+      background: linear-gradient(155deg, #27272a, #18181b);
+      color: #f4f4f5;
+      border-left: 10px solid #3f3f46;
+      border-radius: 16px 4px 4px 16px;
+    }
+    .spiral-rings {
+      position: absolute;
+      left: -12px;
+      top: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .spiral-ring {
+      width: 22px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9ca3af, #374151);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    }
+    .cover-collage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .washi-tape {
+      background: rgba(245, 158, 11, 0.35);
+      padding: 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transform: rotate(-3deg);
+    }
+    .cover-title-box {
+      background: #fffdf8;
+      border: 2px dashed #b45309;
+      border-radius: 8px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+    }
+    .cover-title-box h2 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.8rem;
+      letter-spacing: 1px;
+      color: #18181b;
+    }
+    .cover-mini-polaroid {
+      width: 112px;
+      background: #fff;
+      padding: 6px 6px 16px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+      transform: rotate(5deg);
+      margin: 0 auto;
+    }
+    .cover-mini-polaroid img {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      display: block;
+    }
+    /* Open Two-Page Spread */
+    .notebook-spread {
+      display: none;
+      width: 100%;
+      background: #f8f3e8;
+      color: #1f2937;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+    .notebook-spread.active { display: block; }
+    .spread-pages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+      position: relative;
+    }
+    .paper-sheet {
+      background: #fffdf9;
+      border: 1px solid #e6decb;
+      border-radius: 8px;
+      padding: 20px;
+      min-height: 310px;
+      position: relative;
+      box-shadow: inset 0 0 26px rgba(180, 155, 110, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .handwritten-note {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      line-height: 1.35;
+      color: #27272a;
+    }
+    .scrap-photos {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .scrap-photo-frame {
+      background: #fff;
+      padding: 6px 6px 16px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+      transform: rotate(var(--tilt, -3deg));
+    }
+    .scrap-photo-frame img {
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      display: block;
+    }
+    .book-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tb-btn {
+      background: #f59e0b;
+      color: #111827;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tb-btn.ghost {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    /* ================= SECTION 5: STARRY 3D PARALLAX SPACE ================= */
+    .sec-stars {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 45%, #131e40 0%, #04060e 85%);
+      padding: 64px 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .star-speck {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      pointer-events: none;
+      animation: twinkle 3s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.25; }
+      to { opacity: 0.95; }
+    }
+    .space-heading {
+      position: relative;
+      z-index: 3;
+      font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+      font-weight: 800;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .space-gallery {
+      position: relative;
+      z-index: 3;
+      max-width: 1060px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 26px;
+      perspective: 1000px;
+    }
+    .space-polaroid {
+      background: rgba(255, 255, 255, 0.95);
+      color: #18181b;
+      padding: 8px 8px 22px;
+      border-radius: 4px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--sy, 0px));
+      transition: transform 0.18s ease-out;
+    }
+    .space-polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .space-polaroid span {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. COUNTDOWN + BALLOONS -->
+  <section class="sec-countdown" id="sec-countdown">
+    <!-- Custom Clean Vector Party Badges -->
+    <svg class="badge-icon" id="bdg-1" style="top:16%; left:14%; --r:-12deg;" viewBox="0 0 64 64">
+      <rect x="10" y="28" width="44" height="26" rx="6" fill="#f472b6"/>
+      <rect x="10" y="24" width="44" height="10" rx="5" fill="#fde047"/>
+      <rect x="30" y="10" width="4" height="14" fill="#60a5fa"/>
+      <circle cx="32" cy="8" r="4" fill="#fb923c"/>
+    </svg>
+    <svg class="badge-icon" id="bdg-2" style="top:18%; right:15%; --r:14deg;" viewBox="0 0 64 64">
+      <polygon points="32,6 39,24 58,24 43,35 48,54 32,43 16,54 21,35 6,24 25,24" fill="#fbbf24"/>
+    </svg>
+    <svg class="badge-icon" id="bdg-3" style="bottom:20%; left:16%; --r:10deg;" viewBox="0 0 64 64">
+      <path d="M32 54 C14 40 8 28 8 20 A12 12 0 0 1 32 16 A12 12 0 0 1 56 20 C56 28 50 40 32 54Z" fill="#ef4444"/>
+    </svg>
+    <svg class="badge-icon" id="bdg-4" style="bottom:20%; right:16%; --r:-10deg;" viewBox="0 0 64 64">
+      <rect x="12" y="24" width="40" height="30" rx="4" fill="#34d399"/>
+      <rect x="8" y="18" width="48" height="10" rx="3" fill="#10b981"/>
+      <rect x="29" y="18" width="6" height="36" fill="#fef08a"/>
+    </svg>
+
+    <div class="hb-overlay" id="hb-overlay"></div>
+    <div class="digit-stage">
+      <div class="big-digit" id="big-digit">25</div>
+    </div>
+    <div class="count-sub" id="count-sub">COUNTING THE YEARS</div>
+    <button class="replay-btn" id="replay-btn">Replay Intro</button>
+  </section>
+
+  <!-- 2. CREAM HERO + LOOPED FILMSTRIP RIBBON -->
+  <section class="sec-hero" id="sec-hero">
+    <div class="hero-wrap">
+      <h1 class="hero-title" id="hero-title"></h1>
+      <p class="hero-sub" id="hero-sub"></p>
+    </div>
+
+    <div class="film-ribbon-box">
+      <svg class="film-ribbon-svg" viewBox="0 0 1000 300" preserveAspectRatio="none">
+        <path
+          d="M 20 225 C 210 265, 345 210, 470 128 C 545 78, 625 118, 560 176 C 505 222, 435 162, 520 112 C 635 45, 815 152, 980 95"
+          fill="none"
+          stroke="#18181b"
+          stroke-width="36"
+          stroke-linecap="round"
+          opacity="0.1"
+        />
+      </svg>
+      <div class="film-nodes" id="film-nodes"></div>
+    </div>
+  </section>
+
+  <!-- 3. HEART-PINNED POLAROIDS -->
+  <section class="sec-polaroids" id="sec-polaroids">
+    <div class="polaroid-board" id="polaroid-board"></div>
+  </section>
+
+  <!-- 4. SPIRAL SKETCHBOOK -->
+  <section class="sec-sketchbook" id="sec-sketchbook">
+    <div class="book-stage">
+      <!-- Front Cover -->
+      <div class="notebook-cover" id="front-cover" title="Tap to open Sketchbook">
+        <div class="spiral-rings" id="front-spiral"></div>
+        <div class="cover-collage-top">
+          <span class="washi-tape">Memories</span>
+          <svg width="34" height="34" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="14" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <path d="M21 9 A9 9 0 1 0 26 24 A7 7 0 1 1 21 9Z" fill="#d97706"/>
+          </svg>
+        </div>
+        <div class="cover-title-box">
+          <h2 id="cover-heading">Sketchbook</h2>
+        </div>
+        <div class="cover-mini-polaroid">
+          <img id="cover-thumb" src="photos1.jpg" alt="Cover Memory">
+        </div>
+      </div>
+
+      <!-- Open Two-Page Spread -->
+      <div class="notebook-spread" id="open-spread">
+        <div class="spread-pages" id="spread-pages"></div>
+      </div>
+
+      <!-- Back Cover -->
+      <div class="notebook-cover back-style" id="back-cover" style="display:none;">
+        <div class="cover-collage-top">
+          <span class="washi-tape" style="background:rgba(255,255,255,0.14); color:#fff;">The End</span>
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="#111" stroke="#fbbf24" stroke-width="2"/>
+            <circle cx="18" cy="18" r="5" fill="#fbbf24"/>
+          </svg>
+        </div>
+        <div style="text-align:center;">
+          <p class="handwritten-note" style="color:#fef3c7; font-size:1.9rem;" id="back-quote"></p>
+        </div>
+        <div style="text-align:center; font-size:0.8rem; opacity:0.65;">Tap "Front Cover" to flip back</div>
+      </div>
+    </div>
+
+    <div class="book-toolbar">
+      <button class="tb-btn ghost" id="btn-front">Front Cover</button>
+      <button class="tb-btn" id="btn-prev-pg">← Prev Page</button>
+      <button class="tb-btn" id="btn-next-pg">Next Page →</button>
+      <button class="tb-btn ghost" id="btn-back">Back Cover</button>
+      <span id="book-status" style="font-size:0.85rem; opacity:0.85;"></span>
+    </div>
+  </section>
+
+  <!-- 5. STARRY 3D SPACE GALLERY -->
+  <section class="sec-stars" id="sec-stars">
+    <h2 class="space-heading">Memories in the Stars</h2>
+    <div class="space-gallery" id="space-gallery"></div>
+  </section>
+
+  <script>
+    const cfg = (typeof CONFIG !== "undefined" && CONFIG) ? CONFIG : {};
+    const fallback = cfg.fallbackImage || "photos1.jpg";
+    const safeSrc = (src) => src || fallback;
+
+    document.addEventListener("error", (e) => {
+      if (e.target.tagName === "IMG" && e.target.dataset.fb !== "1") {
+        e.target.dataset.fb = "1";
+        e.target.src = fallback;
+      }
+    }, true);
+
+    const photos = Array.isArray(cfg.photos) && cfg.photos.length
+      ? cfg.photos
+      : [{ src: fallback, caption: cfg.personName || "Sweety" }];
+
+    const personName = cfg.personName || "Sweety";
+    const fromAge = cfg.fromAge ?? 24;
+    const toAge = cfg.toAge ?? 25;
+    const greetingTitle = cfg.greetingTitle || "Happy Birthday";
+    const subMessage = cfg.subMessage || "May this year bring you closer to everything you're chasing.";
+    const sketchbookTitle = cfg.sketchbookTitle || "Sketchbook";
+
+    document.title = `${greetingTitle} ${personName}`;
+    document.getElementById("hero-title").innerHTML = `${greetingTitle}<span class="gold-name">${personName}</span>`;
+    document.getElementById("hero-sub").textContent = subMessage;
+    document.getElementById("cover-heading").textContent = sketchbookTitle;
+    document.getElementById("cover-thumb").src = safeSrc(photos[0].src);
+    document.getElementById("back-quote").textContent = `Always keep shining, ${personName} ✨`;
+
+    /* ---------- 1. COUNTDOWN + BALLOONS ---------- */
+    const secCountdown = document.getElementById("sec-countdown");
+    const digitEl = document.getElementById("big-digit");
+    const subEl = document.getElementById("count-sub");
+    const hbOverlay = document.getElementById("hb-overlay");
+
+    greetingTitle.split(" ").forEach((word) => {
+      const wSpan = document.createElement("span");
+      wSpan.className = "hb-word";
+      word.split("").forEach((ch) => {
+        const cSpan = document.createElement("span");
+        cSpan.className = "hb-letter";
+        cSpan.textContent = ch;
+        wSpan.appendChild(cSpan);
+      });
+      hbOverlay.appendChild(wSpan);
+    });
+
+    for (let i = 0; i < 20; i++) {
+      const sp = document.createElement("div");
+      sp.className = "spark-dot";
+      sp.style.left = `${34 + ((i * 19) % 32)}%`;
+      sp.style.top = `${36 + ((i * 23) % 28)}%`;
+      secCountdown.appendChild(sp);
+    }
+
+    const balloonPalette = ["#ef4444", "#fbbf24", "#22c55e", "#3b82f6", "#ec4899", "#a855f7", "#f97316"];
+    const balloonLefts = [7, 15, 24, 33, 42, 51, 60, 69, 78, 86, 92, 19, 47, 74];
+    const balloonDelays = [0.05, 0.35, 0.15, 0.55, 0.25, 0.65, 0.1, 0.45, 0.3, 0.6, 0.2, 0.75, 0.4, 0.5];
+
+    balloonLefts.forEach((leftPos, idx) => {
+      const col = balloonPalette[idx % balloonPalette.length];
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 64 115");
+      svg.classList.add("balloon-svg");
+      svg.style.left = `${leftPos}%`;
+      svg.style.setProperty("--bdelay", `${balloonDelays[idx]}s`);
+      svg.innerHTML = `
+        <ellipse cx="32" cy="34" rx="25" ry="31" fill="${col}"/>
+        <ellipse cx="23" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.35)" transform="rotate(-18 23 22)"/>
+        <polygon points="28,65 36,65 32,71" fill="${col}"/>
+        <path d="M32 71 Q28 88 33 102 T31 114" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+      `;
+      secCountdown.appendChild(svg);
+    });
+
+    let timers = [];
+    function clearIntroTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    function playIntroSequence() {
+      clearIntroTimers();
+      digitEl.classList.remove("rolling", "ember-glow");
+      digitEl.textContent = toAge;
+      subEl.textContent = "COUNTING THE YEARS";
+      document.querySelectorAll(".spark-dot").forEach((s) => { s.style.opacity = "0"; });
+      document.querySelectorAll(".hb-letter").forEach((l) => l.classList.remove("in"));
+      document.querySelectorAll(".badge-icon").forEach((b) => b.classList.remove("in"));
+      document.querySelectorAll(".balloon-svg").forEach((b) => {
+        b.classList.remove("rise");
+        b.style.animationDelay = "0s";
+      });
+
+      timers.push(setTimeout(() => {
+        digitEl.classList.add("rolling");
+      }, 900));
+
+      timers.push(setTimeout(() => {
+        digitEl.classList.remove("rolling");
+        digitEl.textContent = fromAge;
+        digitEl.classList.add("ember-glow");
+        document.querySelectorAll(".spark-dot").forEach((s, i) => {
+          s.style.transition = "all 0.5s ease";
+          s.style.opacity = "0.95";
+          s.style.transform = `translate(${(i % 2 === 0 ? 1 : -1) * 20}px, ${((i % 3) - 1) * 18}px)`;
+        });
+      }, 1300));
+
+      timers.push(setTimeout(() => {
+        digitEl.classList.remove("ember-glow");
+        digitEl.textContent = toAge;
+        subEl.textContent = `HAPPY ${toAge}, ${String(personName).toUpperCase()}!`;
+        document.querySelectorAll(".spark-dot").forEach((s) => { s.style.opacity = "0"; });
+
+        document.querySelectorAll(".balloon-svg").forEach((b) => {
+          void b.offsetWidth;
+          b.style.animationDelay = b.style.getPropertyValue("--bdelay");
+          b.classList.add("rise");
+        });
+
+        document.querySelectorAll(".badge-icon").forEach((bdg, idx) => {
+          timers.push(setTimeout(() => bdg.classList.add("in"), 180 + idx * 140));
+        });
+
+        document.querySelectorAll(".hb-letter").forEach((ch, idx) => {
+          timers.push(setTimeout(() => ch.classList.add("in"), 220 + idx * 50));
+        });
+      }, 2700));
+    }
+
+    playIntroSequence();
+    document.getElementById("replay-btn").onclick = playIntroSequence;
+
+    /* ---------- 2. LOOPED FILMSTRIP RIBBON ---------- */
+    const filmNodes = document.getElementById("film-nodes");
+    const nodeCount = 19;
+    for (let i = 0; i < nodeCount; i++) {
+      const t = i / (nodeCount - 1);
+      const loopAngle = (t - 0.52) * Math.PI * 3.4;
+      const inLoop = Math.abs(t - 0.52) < 0.24 ? 1 : 0;
+      const xPct = 5 + t * 90 + inLoop * Math.cos(loopAngle) * 7.2;
+      const yPct = (74 - Math.sin(t * Math.PI * 1.35) * 30) + inLoop * Math.sin(loopAngle) * 23;
+      const deg = Math.cos(t * Math.PI * 2.2) * 18;
+      const item = photos[i % photos.length];
+
+      const cell = document.createElement("div");
+      cell.className = "film-cell";
+      cell.style.left = `${xPct}%`;
+      cell.style.top = `${yPct}%`;
+      cell.style.setProperty("--deg", `${deg}deg`);
+      cell.innerHTML = `<img src="${safeSrc(item.src)}" alt="${item.caption || ""}">`;
+      filmNodes.appendChild(cell);
+    }
+
+    /* ---------- 3. HEART-PINNED POLAROIDS ---------- */
+    const pBoard = document.getElementById("polaroid-board");
+    const polaroidObjs = [];
+    photos.forEach((p, idx) => {
+      const card = document.createElement("div");
+      card.className = "polaroid-card";
+      const deg = (idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 2);
+      card.style.setProperty("--rot", `${deg}deg`);
+      card.innerHTML = `
+        <svg class="heart-pin-svg" viewBox="0 0 32 32">
+          <path d="M16 28 C7 21 3 15 3 10.5 A6.5 6.5 0 0 1 16 8 A6.5 6.5 0 0 1 29 10.5 C29 15 25 21 16 28Z" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+        <img src="${safeSrc(p.src)}" alt="${p.caption || ""}">
+        <div class="polaroid-caption">${p.caption || ""}</div>
+      `;
+      pBoard.appendChild(card);
+      polaroidObjs.push({ el: card, phase: idx * 0.9 });
+    });
+
+    /* ---------- 4. SPIRAL SKETCHBOOK ---------- */
+    const frontSpiral = document.getElementById("front-spiral");
+    for (let i = 0; i < 16; i++) {
+      const ring = document.createElement("div");
+      ring.className = "spiral-ring";
+      frontSpiral.appendChild(ring);
+    }
+
+    const spreads = Array.isArray(cfg.sketchbookPages) && cfg.sketchbookPages.length
+      ? cfg.sketchbookPages
+      : [{
+          leftNote: subMessage,
+          rightNote: photos.map((x) => x.caption).filter(Boolean).join(" • "),
+          leftPhotos: [photos[0].src],
+          rightPhotos: photos.slice(1, 3).map((x) => x.src)
+        }];
+
+    let viewMode = "front"; // "front" | "spread" | "back"
+    let spreadIndex = 0;
+
+    const frontCover = document.getElementById("front-cover");
+    const openSpread = document.getElementById("open-spread");
+    const backCover = document.getElementById("back-cover");
+    const spreadPages = document.getElementById("spread-pages");
+    const bookStatus = document.getElementById("book-status");
+
+    function updateBookUI() {
+      frontCover.style.display = viewMode === "front" ? "flex" : "none";
+      openSpread.classList.toggle("active", viewMode === "spread");
+      backCover.style.display = viewMode === "back" ? "flex" : "none";
+
+      if (viewMode === "front") {
+        bookStatus.textContent = "Front Cover (Tap cover to open)";
+      } else if (viewMode === "back") {
+        bookStatus.textContent = "Back Cover";
+      } else {
+        const sp = spreads[spreadIndex];
+        const lPics = (sp.leftPhotos || []).map((s, idx) =>
+          `<div class="scrap-photo-frame" style="--tilt:${idx % 2 === 0 ? -4 : 4}deg"><img src="${safeSrc(s)}" alt=""></div>`
+        ).join("");
+        const rPics = (sp.rightPhotos || []).map((s, idx) =>
+          `<div class="scrap-photo-frame" style="--tilt:${idx % 2 === 0 ? 5 : -3}deg"><img src="${safeSrc(s)}" alt=""></div>`
+        ).join("");
+
+        spreadPages.innerHTML = `
+          <div class="paper-sheet">
+            <p class="handwritten-note">${sp.leftNote || ""}</p>
+            <div class="scrap-photos">${lPics}</div>
+          </div>
+          <div class="paper-sheet">
+            <p class="handwritten-note">${sp.rightNote || ""}</p>
+            <div class="scrap-photos">${rPics}</div>
+          </div>
+        `;
+        bookStatus.textContent = `Page ${spreadIndex + 1} of ${spreads.length}`;
+      }
+    }
+
+    updateBookUI();
+    frontCover.onclick = () => { viewMode = "spread"; spreadIndex = 0; updateBookUI(); };
+    backCover.onclick = () => { viewMode = "front"; updateBookUI(); };
+    document.getElementById("btn-front").onclick = () => { viewMode = "front"; updateBookUI(); };
+    document.getElementById("btn-back").onclick = () => { viewMode = "back"; updateBookUI(); };
+    document.getElementById("btn-prev-pg").onclick = () => {
+      if (viewMode !== "spread") {
+        viewMode = "spread";
+        spreadIndex = spreads.length - 1;
+      } else if (spreadIndex > 0) {
+        spreadIndex--;
+      } else {
+        viewMode = "front";
+      }
+      updateBookUI();
+    };
+    document.getElementById("btn-next-pg").onclick = () => {
+      if (viewMode === "front") {
+        viewMode = "spread";
+        spreadIndex = 0;
+      } else if (viewMode === "spread" && spreadIndex < spreads.length - 1) {
+        spreadIndex++;
+      } else {
+        viewMode = "back";
+      }
+      updateBookUI();
+    };
+
+    /* ---------- 5. STARRY 3D PARALLAX SPACE GALLERY ---------- */
+    const secStars = document.getElementById("sec-stars");
+    for (let i = 0; i < 95; i++) {
+      const st = document.createElement("div");
+      st.className = "star-speck";
+      const sz = (i % 3) + 1.5;
+      st.style.width = `${sz}px`;
+      st.style.height = `${sz}px`;
+      st.style.left = `${(i * 41) % 100}%`;
+      st.style.top = `${(i * 59) % 100}%`;
+      st.style.animationDelay = `${(i % 7) * 0.4}s`;
+      secStars.appendChild(st);
+    }
+
+    const spaceGallery = document.getElementById("space-gallery");
+    const spaceCards = [];
+    photos.forEach((p, idx) => {
+      const card = document.createElement("div");
+      card.className = "space-polaroid";
+      card.innerHTML = `<img src="${safeSrc(p.src)}" alt="${p.caption || ""}"><span>${p.caption || ""}</span>`;
+      spaceGallery.appendChild(card);
+      spaceCards.push({ el: card, idx });
+    });
+
+    function tiltSpace(nx, ny) {
+      spaceCards.forEach(({ el, idx }) => {
+        const depth = ((idx % 3) + 1) * 5;
+        el.style.setProperty("--rx", `${(-ny * depth).toFixed(1)}deg`);
+        el.style.setProperty("--ry", `${(nx * depth).toFixed(1)}deg`);
+        el.style.setProperty("--sy", `${(ny * depth * 1.4).toFixed(1)}px`);
+      });
+    }
+
+    secStars.addEventListener("mousemove", (e) => {
+      const r = secStars.getBoundingClientRect();
+      tiltSpace(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
+    });
+
+    secStars.addEventListener("touchmove", (e) => {
+      if (!e.touches.length) return;
+      const r = secStars.getBoundingClientRect();
+      const t = e.touches[0];
+      tiltSpace(((t.clientX - r.left) / r.width - 0.5) * 2, ((t.clientY - r.top) / r.height - 0.5) * 2);
+    }, { passive: true });
+
+    let tick = 0;
+    setInterval(() => {
+      tick += 0.08;
+      polaroidObjs.forEach(({ el, phase }) => {
+        el.style.setProperty("--floatY", `${(Math.sin(tick + phase) * 5).toFixed(1)}px`);
+      });
+    }, 60);
+  </script>
+</body>
+</html>
