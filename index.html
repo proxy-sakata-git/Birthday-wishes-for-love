@@ -1,980 +1,747 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birthday Surprise</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>phulan devi(vidyotma), ye tumhare liye hai 🎁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: #0a1026;
-      color: #fff;
-      overflow-x: hidden;
+    :root {
+      --bg-base: #fff5f9;
+      --blob-1: #ff85b3;
+      --blob-2: #c084fc;
+      --blob-3: #7dd3fc;
+      --grad-primary: linear-gradient(135deg, #ec4899 0%, #a855f7 52%, #3b82f6 100%);
+      --grad-soft: linear-gradient(135deg, rgba(236, 72, 153, 0.14), rgba(168, 85, 247, 0.14), rgba(59, 130, 246, 0.14));
+      --accent: #db2777;
+      --text-main: #2a183b;
+      --text-muted: #6b4e7d;
+      --card-bg: rgba(255, 255, 255, 0.68);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --shadow-glow: 0 12px 32px -6px rgba(219, 39, 119, 0.42);
     }
 
-    /* ================= SECTION 1: COUNTDOWN & BALLOONS ================= */
-    .sec-countdown {
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 45%, #16224a 0%, #090e20 75%, #050812 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-    .digit-stage {
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Baloo 2', cursive, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+    }
+
+    /* Animated Blurry Gradient Blobs */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.62;
+      animation: floatBlob 16s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--blob-1);
+      top: -80px;
+      left: -80px;
+    }
+
+    .blob-2 {
+      width: 360px;
+      height: 360px;
+      background: var(--blob-2);
+      bottom: -90px;
+      right: -70px;
+      animation-delay: -5s;
+      animation-duration: 19s;
+    }
+
+    .blob-3 {
+      width: 300px;
+      height: 300px;
+      background: var(--blob-3);
+      top: 40%;
+      left: 55%;
+      transform: translate(-50%, -50%);
+      animation-delay: -10s;
+      animation-duration: 21s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -30px) scale(1.12); }
+      100% { transform: translate(-25px, 35px) scale(0.95); }
+    }
+
+    /* Subtle Grain Texture Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Floating Emojis */
+    .floating-emojis {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .f-emoji {
+      position: absolute;
+      bottom: -50px;
+      opacity: 0;
+      animation: riseEmoji linear forwards;
+    }
+
+    @keyframes riseEmoji {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.36;
+      }
+      85% {
+        opacity: 0.36;
+      }
+      100% {
+        transform: translateY(-112vh) rotate(28deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Top 5 Progress Dots */
+    .progress-bar {
+      position: fixed;
+      top: max(22px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 9px;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.12);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(168, 85, 247, 0.25);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--grad-primary);
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+    }
+
+    /* Screen Container */
+    .app-stage {
       position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 3;
+      padding: 20px;
     }
-    .big-digit {
-      font-size: clamp(7rem, 26vw, 16rem);
-      font-weight: 800;
-      line-height: 0.9;
-      letter-spacing: -6px;
-      color: rgba(235, 240, 255, 0.88);
-      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), filter 0.35s ease, color 0.4s ease, text-shadow 0.4s ease;
-    }
-    .big-digit.rolling {
-      filter: blur(5px);
-      transform: scaleY(1.18);
-    }
-    .big-digit.ember-glow {
-      color: #ff9d3b;
-      text-shadow:
-        0 0 18px rgba(255, 130, 20, 0.95),
-        0 0 42px rgba(255, 85, 0, 0.75),
-        0 0 85px rgba(255, 50, 0, 0.45);
-      animation: emberPulse 0.9s ease-in-out infinite alternate;
-    }
-    @keyframes emberPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.03); }
-    }
-    .count-sub {
-      margin-top: 18px;
-      font-size: 0.78rem;
-      letter-spacing: 3.5px;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.65);
-      z-index: 3;
-    }
-    .replay-btn {
+
+    .screen {
       position: absolute;
-      bottom: 22px;
-      right: 22px;
-      z-index: 10;
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-    }
-    .spark-dot {
-      position: absolute;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #ffd166;
-      box-shadow: 0 0 10px #ff9f1c;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 4;
-    }
-    .balloon-svg {
-      position: absolute;
-      bottom: -160px;
-      width: 64px;
-      height: 115px;
-      z-index: 5;
-      pointer-events: none;
-      opacity: 0;
-    }
-    .balloon-svg.rise {
-      animation: balloonFloat 5.2s cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
-    }
-    @keyframes balloonFloat {
-      0% { transform: translateY(0) translateX(0) rotate(-4deg); opacity: 0; }
-      10% { opacity: 1; }
-      45% { transform: translateY(-52vh) translateX(14px) rotate(5deg); }
-      85% { opacity: 1; }
-      100% { transform: translateY(-118vh) translateX(-10px) rotate(-4deg); opacity: 0; }
-    }
-    .hb-overlay {
-      position: absolute;
-      top: 25%;
-      left: 50%;
-      transform: translateX(-50%);
+      width: 100%;
+      max-width: 410px;
+      padding: 0 16px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      gap: 6px 16px;
-      width: 92%;
-      z-index: 6;
-      pointer-events: none;
-    }
-    .hb-word { display: inline-flex; gap: 2px; }
-    .hb-letter {
-      font-size: clamp(2.1rem, 6.2vw, 3.8rem);
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
       opacity: 0;
-      transform: translateY(28px) scale(0.7);
-      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      visibility: hidden;
+      transform: translateY(18px) scale(0.97);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
     }
-    .hb-letter.in {
+
+    .screen.active {
       opacity: 1;
+      visibility: visible;
       transform: translateY(0) scale(1);
     }
-    .badge-icon {
-      position: absolute;
-      width: 48px;
-      height: 48px;
-      opacity: 0;
-      transform: scale(0.4) rotate(-12deg);
-      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 7;
-      pointer-events: none;
-      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
-    }
-    .badge-icon.in {
-      opacity: 1;
-      transform: scale(1) rotate(var(--r, 10deg));
-    }
 
-    /* ================= SECTION 2: CREAM HERO + LOOPED FILMSTRIP ================= */
-    .sec-hero {
-      min-height: 100vh;
-      background: #f3efe6;
-      color: #161618;
-      padding: 64px 24px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-wrap {
-      max-width: 1080px;
+    /* Frosted Glass Card */
+    .glass-card {
       width: 100%;
-      margin: 0 auto;
-    }
-    .hero-title {
-      font-size: clamp(2.9rem, 8vw, 5.5rem);
-      font-weight: 800;
-      line-height: 0.97;
-      letter-spacing: -2.5px;
-      color: #141416;
-    }
-    .hero-title .gold-name {
-      display: block;
-      color: #f59e0b;
-    }
-    .hero-sub {
-      margin-top: 16px;
-      max-width: 400px;
-      font-size: 0.95rem;
-      line-height: 1.55;
-      color: #4b5563;
-    }
-    .film-ribbon-box {
-      width: 100%;
-      max-width: 1160px;
-      margin: 18px auto 0;
-      position: relative;
-      height: 310px;
-    }
-    .film-ribbon-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .film-nodes {
-      position: relative;
-      width: 100%;
-      height: 100%;
-    }
-    .film-cell {
-      position: absolute;
-      width: 68px;
-      height: 54px;
-      background: #141416;
-      border-radius: 4px;
-      padding: 6px 4px;
-      transform: translate(-50%, -50%) rotate(var(--deg, 0deg));
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
-      transition: transform 0.25s ease;
-    }
-    .film-cell:hover {
-      transform: translate(-50%, -50%) scale(1.25) rotate(0deg);
-      z-index: 12;
-    }
-    .film-cell::before,
-    .film-cell::after {
-      content: "▪ ▪ ▪ ▪";
-      display: block;
-      font-size: 5px;
-      letter-spacing: 2px;
-      color: rgba(255,255,255,0.65);
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid var(--card-border);
+      border-radius: 32px;
+      padding: 32px 24px;
       text-align: center;
-      line-height: 1;
-    }
-    .film-cell img {
-      width: 100%;
-      height: 36px;
-      object-fit: cover;
-      border-radius: 2px;
-      display: block;
-      margin: 2px 0;
+      box-shadow:
+        0 20px 50px -12px rgba(107, 78, 125, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      position: relative;
     }
 
-    /* ================= SECTION 3: HEART-PINNED POLAROIDS ================= */
-    .sec-polaroids {
-      min-height: 100vh;
-      background: #e6dfd1;
-      color: #18181b;
-      padding: 68px 24px;
-      display: flex;
+    /* Gradient Pill Buttons with Shine Line */
+    .btn-pill {
+      position: relative;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 999px;
+      background: var(--grad-primary);
+      color: #ffffff;
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: var(--shadow-glow);
       overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
     }
-    .polaroid-board {
-      max-width: 1080px;
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 32px 26px;
-      align-items: start;
-    }
-    .polaroid-card {
-      background: #ffffff;
-      padding: 10px 10px 28px;
-      border-radius: 3px;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
-      position: relative;
-      text-align: center;
-      transform: rotate(var(--rot, 0deg)) translateY(var(--floatY, 0px));
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .polaroid-card:hover {
-      transform: rotate(0deg) scale(1.05);
-      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.28);
-      z-index: 10;
-    }
-    .heart-pin-svg {
+
+    .btn-pill::before {
+      content: '';
       position: absolute;
-      top: -14px;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-25deg);
+      animation: btnShine 3.2s infinite ease-in-out;
+    }
+
+    @keyframes btnShine {
+      0%, 55% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .btn-pill:active {
+      transform: scale(0.95);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      border: 1.5px solid rgba(236, 72, 153, 0.28);
+      box-shadow: 0 8px 20px rgba(107, 78, 125, 0.1);
+    }
+
+    /* SCREEN 1: 3D Gift Box */
+    .gift-stage {
+      position: relative;
+      width: 170px;
+      height: 185px;
+      margin: 8px auto 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .gift-wrapper {
+      position: relative;
+      width: 132px;
+      height: 126px;
+      animation: giftWobble 2.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes giftWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-5deg) scale(1.03); }
+      30% { transform: rotate(5deg) scale(1.03); }
+      45% { transform: rotate(-3deg) scale(1.01); }
+      60% { transform: rotate(3deg) scale(1.01); }
+      75% { transform: rotate(0deg) scale(1); }
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 0;
+      left: -6px;
+      width: 144px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #ec4899, #a855f7);
+      box-shadow: 0 6px 14px rgba(168, 85, 247, 0.28);
+      z-index: 3;
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.65s ease;
+    }
+
+    .gift-lid::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 26px;
-      height: 26px;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.28));
-    }
-    .polaroid-card img {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
-      display: block;
-      margin-bottom: 10px;
-      background: #ddd6c8;
-    }
-    .polaroid-caption {
-      font-family: 'Caveat', cursive;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #1f2937;
-      line-height: 1.1;
+      width: 24px;
+      background: linear-gradient(180deg, #fef08a, #facc15);
     }
 
-    /* ================= SECTION 4: SPIRAL SKETCHBOOK ================= */
-    .sec-sketchbook {
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 45%, #152046 0%, #090e22 80%);
-      padding: 64px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 22px;
-      perspective: 1400px;
-    }
-    .book-stage {
-      width: 100%;
-      max-width: 840px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    /* Front & Back Covers */
-    .notebook-cover {
-      width: 100%;
-      max-width: 400px;
-      min-height: 470px;
-      background: #f5efe2;
-      color: #1f2937;
-      border-radius: 4px 16px 16px 4px;
-      padding: 26px 24px 26px 44px;
-      position: relative;
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
-      border-left: 10px solid #cfc0a7;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.35s ease;
-    }
-    .notebook-cover:hover { transform: translateY(-4px); }
-    .notebook-cover.back-style {
-      background: linear-gradient(155deg, #27272a, #18181b);
-      color: #f4f4f5;
-      border-left: 10px solid #3f3f46;
-      border-radius: 16px 4px 4px 16px;
-    }
-    .spiral-rings {
+    .gift-bow {
       position: absolute;
-      left: -12px;
-      top: 18px;
-      bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .spiral-ring {
-      width: 22px;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #9ca3af, #374151);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.45);
-    }
-    .cover-collage-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .washi-tape {
-      background: rgba(245, 158, 11, 0.35);
-      padding: 4px 12px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      transform: rotate(-3deg);
-    }
-    .cover-title-box {
-      background: #fffdf8;
-      border: 2px dashed #b45309;
-      border-radius: 8px;
-      padding: 18px 14px;
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
-    }
-    .cover-title-box h2 {
-      font-family: 'Caveat', cursive;
-      font-size: 2.8rem;
-      letter-spacing: 1px;
-      color: #18181b;
-    }
-    .cover-mini-polaroid {
-      width: 112px;
-      background: #fff;
-      padding: 6px 6px 16px;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
-      transform: rotate(5deg);
-      margin: 0 auto;
-    }
-    .cover-mini-polaroid img {
-      width: 100%;
-      height: 88px;
-      object-fit: cover;
-      display: block;
-    }
-    /* Open Two-Page Spread */
-    .notebook-spread {
-      display: none;
-      width: 100%;
-      background: #f8f3e8;
-      color: #1f2937;
-      border-radius: 12px;
-      padding: 22px;
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
-      position: relative;
-    }
-    .notebook-spread.active { display: block; }
-    .spread-pages {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 22px;
-      position: relative;
-    }
-    .paper-sheet {
-      background: #fffdf9;
-      border: 1px solid #e6decb;
-      border-radius: 8px;
-      padding: 20px;
-      min-height: 310px;
-      position: relative;
-      box-shadow: inset 0 0 26px rgba(180, 155, 110, 0.14);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .handwritten-note {
-      font-family: 'Caveat', cursive;
-      font-size: 1.5rem;
-      line-height: 1.35;
-      color: #27272a;
-    }
-    .scrap-photos {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-    .scrap-photo-frame {
-      background: #fff;
-      padding: 6px 6px 16px;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
-      transform: rotate(var(--tilt, -3deg));
-    }
-    .scrap-photo-frame img {
-      width: 112px;
-      height: 112px;
-      object-fit: cover;
-      display: block;
-    }
-    .book-toolbar {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .tb-btn {
-      background: #f59e0b;
-      color: #111827;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .tb-btn.ghost {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.22);
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.3rem;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+      line-height: 1;
     }
 
-    /* ================= SECTION 5: STARRY 3D PARALLAX SPACE ================= */
-    .sec-stars {
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 45%, #131e40 0%, #04060e 85%);
-      padding: 64px 20px;
-      position: relative;
+    .gift-box {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 132px;
+      height: 96px;
+      border-radius: 0 0 18px 18px;
+      background: linear-gradient(155deg, #ec4899 0%, #9333ea 65%, #3b82f6 100%);
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.12);
       overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Ribbon */
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      background: linear-gradient(180deg, #fde047, #eab308);
+    }
+
+    /* Shine across gift box */
+    .gift-box::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -70%;
+      width: 45%;
+      height: 150%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: rotate(25deg);
+      animation: boxShine 2.8s infinite ease-in-out;
+    }
+
+    @keyframes boxShine {
+      0%, 50% { left: -70%; }
+      100% { left: 140%; }
+    }
+
+    .gift-shadow {
+      width: 120px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(147, 51, 234, 0.34) 0%, transparent 72%);
+      margin-top: 8px;
+      animation: shadowPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      30% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Opened State */
+    .gift-stage.opened .gift-wrapper {
+      animation: none;
+    }
+
+    .gift-stage.opened .gift-lid {
+      transform: translateY(-95px) rotate(-24deg) scale(1.08);
+      opacity: 0;
+    }
+
+    .gift-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .tap-hint {
+      display: inline-block;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--grad-soft);
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-top: 6px;
+      animation: pulseHint 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* SCREEN 2: Pacifico Name + Typewriter */
+    .name-heading {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.9rem, 7.2vw, 2.5rem);
+      line-height: 1.35;
+      padding: 4px 0 12px;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6, #ec4899);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 3.5s linear infinite;
+      filter: drop-shadow(0 3px 10px rgba(236, 72, 153, 0.18));
+      word-break: break-word;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+
+    .typewriter-box {
+      min-height: 84px;
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin: 10px 0 24px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.52);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      background: var(--accent);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blinkCursor 0.75s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    #btn-next-2 {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #btn-next-2.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* SCREEN 3: Question + Dodging NO Button */
+    .question-badge {
+      display: inline-block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--grad-soft);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 24px;
+      color: var(--text-main);
+    }
+
+    .choice-row {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 14px;
+      min-height: 64px;
+      flex-wrap: wrap;
     }
-    .star-speck {
-      position: absolute;
-      border-radius: 50%;
-      background: #ffffff;
-      pointer-events: none;
-      animation: twinkle 3s ease-in-out infinite alternate;
+
+    #btn-yes {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), font-size 0.3s ease, padding 0.3s ease;
+      z-index: 12;
     }
-    @keyframes twinkle {
-      from { opacity: 0.25; }
-      to { opacity: 0.95; }
+
+    #btn-no {
+      z-index: 25;
+      transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .space-heading {
-      position: relative;
-      z-index: 3;
-      font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+
+    .funny-line {
+      margin-top: 20px;
+      min-height: 28px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: opacity 0.25s ease;
+    }
+
+    /* SCREEN 4: Final Celebration */
+    .beating-emoji {
+      font-size: 4.3rem;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: heartBeat 1.15s infinite ease-in-out;
+      filter: drop-shadow(0 8px 18px rgba(236, 72, 153, 0.32));
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.22); }
+      34% { transform: scale(0.98); }
+      52% { transform: scale(1.16); }
+    }
+
+    .final-heading {
+      font-size: 1.55rem;
       font-weight: 800;
-      margin-bottom: 28px;
-      text-align: center;
-    }
-    .space-gallery {
-      position: relative;
-      z-index: 3;
-      max-width: 1060px;
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 26px;
-      perspective: 1000px;
-    }
-    .space-polaroid {
-      background: rgba(255, 255, 255, 0.95);
-      color: #18181b;
-      padding: 8px 8px 22px;
-      border-radius: 4px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
-      text-align: center;
-      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--sy, 0px));
-      transition: transform 0.18s ease-out;
-    }
-    .space-polaroid img {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
-      display: block;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 8px;
     }
-    .space-polaroid span {
-      font-family: 'Caveat', cursive;
-      font-size: 1.25rem;
+
+    .final-msg-box {
+      font-size: 1.32rem;
       font-weight: 700;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+      padding: 14px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      margin: 10px 0 22px;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+
+    .final-actions .btn-pill {
+      width: 100%;
+    }
+
+    .from-tag {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Toast for Screenshot Button */
+    .toast {
+      position: fixed;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(42, 24, 59, 0.9);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. COUNTDOWN + BALLOONS -->
-  <section class="sec-countdown" id="sec-countdown">
-    <!-- Custom Clean Vector Party Badges -->
-    <svg class="badge-icon" id="bdg-1" style="top:16%; left:14%; --r:-12deg;" viewBox="0 0 64 64">
-      <rect x="10" y="28" width="44" height="26" rx="6" fill="#f472b6"/>
-      <rect x="10" y="24" width="44" height="10" rx="5" fill="#fde047"/>
-      <rect x="30" y="10" width="4" height="14" fill="#60a5fa"/>
-      <circle cx="32" cy="8" r="4" fill="#fb923c"/>
-    </svg>
-    <svg class="badge-icon" id="bdg-2" style="top:18%; right:15%; --r:14deg;" viewBox="0 0 64 64">
-      <polygon points="32,6 39,24 58,24 43,35 48,54 32,43 16,54 21,35 6,24 25,24" fill="#fbbf24"/>
-    </svg>
-    <svg class="badge-icon" id="bdg-3" style="bottom:20%; left:16%; --r:10deg;" viewBox="0 0 64 64">
-      <path d="M32 54 C14 40 8 28 8 20 A12 12 0 0 1 32 16 A12 12 0 0 1 56 20 C56 28 50 40 32 54Z" fill="#ef4444"/>
-    </svg>
-    <svg class="badge-icon" id="bdg-4" style="bottom:20%; right:16%; --r:-10deg;" viewBox="0 0 64 64">
-      <rect x="12" y="24" width="40" height="30" rx="4" fill="#34d399"/>
-      <rect x="8" y="18" width="48" height="10" rx="3" fill="#10b981"/>
-      <rect x="29" y="18" width="6" height="36" fill="#fef08a"/>
-    </svg>
+  <!-- Background Blobs & Grain -->
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="grain-overlay"></div>
+  <div class="floating-emojis" id="floating-emojis"></div>
 
-    <div class="hb-overlay" id="hb-overlay"></div>
-    <div class="digit-stage">
-      <div class="big-digit" id="big-digit">25</div>
-    </div>
-    <div class="count-sub" id="count-sub">COUNTING THE YEARS</div>
-    <button class="replay-btn" id="replay-btn">Replay Intro</button>
-  </section>
+  <!-- Top 5 Progress Dots -->
+  <div class="progress-bar" id="progress-bar">
+    <span class="dot active"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
 
-  <!-- 2. CREAM HERO + LOOPED FILMSTRIP RIBBON -->
-  <section class="sec-hero" id="sec-hero">
-    <div class="hero-wrap">
-      <h1 class="hero-title" id="hero-title"></h1>
-      <p class="hero-sub" id="hero-sub"></p>
-    </div>
+  <!-- Main Stage -->
+  <main class="app-stage">
 
-    <div class="film-ribbon-box">
-      <svg class="film-ribbon-svg" viewBox="0 0 1000 300" preserveAspectRatio="none">
-        <path
-          d="M 20 225 C 210 265, 345 210, 470 128 C 545 78, 625 118, 560 176 C 505 222, 435 162, 520 112 C 635 45, 815 152, 980 95"
-          fill="none"
-          stroke="#18181b"
-          stroke-width="36"
-          stroke-linecap="round"
-          opacity="0.1"
-        />
-      </svg>
-      <div class="film-nodes" id="film-nodes"></div>
-    </div>
-  </section>
-
-  <!-- 3. HEART-PINNED POLAROIDS -->
-  <section class="sec-polaroids" id="sec-polaroids">
-    <div class="polaroid-board" id="polaroid-board"></div>
-  </section>
-
-  <!-- 4. SPIRAL SKETCHBOOK -->
-  <section class="sec-sketchbook" id="sec-sketchbook">
-    <div class="book-stage">
-      <!-- Front Cover -->
-      <div class="notebook-cover" id="front-cover" title="Tap to open Sketchbook">
-        <div class="spiral-rings" id="front-spiral"></div>
-        <div class="cover-collage-top">
-          <span class="washi-tape">Memories</span>
-          <svg width="34" height="34" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="14" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
-            <path d="M21 9 A9 9 0 1 0 26 24 A7 7 0 1 1 21 9Z" fill="#d97706"/>
-          </svg>
+    <!-- SCREEN 1: GIFT BOX -->
+    <section class="screen active" id="screen-1">
+      <div class="glass-card">
+        <div class="gift-stage" id="gift-stage" role="button" tabindex="0" aria-label="Gift box kholo">
+          <div class="gift-wrapper">
+            <div class="gift-lid">
+              <div class="gift-bow">🎀</div>
+            </div>
+            <div class="gift-box"></div>
+          </div>
+          <div class="gift-shadow"></div>
         </div>
-        <div class="cover-title-box">
-          <h2 id="cover-heading">Sketchbook</h2>
-        </div>
-        <div class="cover-mini-polaroid">
-          <img id="cover-thumb" src="photos1.jpg" alt="Cover Memory">
-        </div>
+        <h1 class="gift-title">phulan devi(vidyotma), ye tumhare liye hai 🎁</h1>
+        <div class="tap-hint" id="tap-hint">Box pe tap karo ✨</div>
       </div>
+    </section>
 
-      <!-- Open Two-Page Spread -->
-      <div class="notebook-spread" id="open-spread">
-        <div class="spread-pages" id="spread-pages"></div>
-      </div>
-
-      <!-- Back Cover -->
-      <div class="notebook-cover back-style" id="back-cover" style="display:none;">
-        <div class="cover-collage-top">
-          <span class="washi-tape" style="background:rgba(255,255,255,0.14); color:#fff;">The End</span>
-          <svg width="36" height="36" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="15" fill="#111" stroke="#fbbf24" stroke-width="2"/>
-            <circle cx="18" cy="18" r="5" fill="#fbbf24"/>
-          </svg>
+    <!-- SCREEN 2: NAME & TYPEWRITER MESSAGE -->
+    <section class="screen" id="screen-2">
+      <div class="glass-card">
+        <h2 class="name-heading">phulan devi(vidyotma)</h2>
+        <div class="typewriter-box">
+          <span id="typewriter-text"></span><span class="cursor" id="tw-cursor"></span>
         </div>
-        <div style="text-align:center;">
-          <p class="handwritten-note" style="color:#fef3c7; font-size:1.9rem;" id="back-quote"></p>
-        </div>
-        <div style="text-align:center; font-size:0.8rem; opacity:0.65;">Tap "Front Cover" to flip back</div>
+        <button class="btn-pill" id="btn-next-2">Aage dekho ✨</button>
       </div>
-    </div>
+    </section>
 
-    <div class="book-toolbar">
-      <button class="tb-btn ghost" id="btn-front">Front Cover</button>
-      <button class="tb-btn" id="btn-prev-pg">← Prev Page</button>
-      <button class="tb-btn" id="btn-next-pg">Next Page →</button>
-      <button class="tb-btn ghost" id="btn-back">Back Cover</button>
-      <span id="book-status" style="font-size:0.85rem; opacity:0.85;"></span>
-    </div>
-  </section>
+    <!-- SCREEN 3: QUESTION & DODGING NO BUTTON -->
+    <section class="screen" id="screen-3">
+      <div class="glass-card" id="question-card">
+        <span class="question-badge">Dil ki baat 💌</span>
+        <h2 class="question-text">itna bura hu, kya mai?</h2>
+        <div class="choice-row" id="choice-row">
+          <button class="btn-pill" id="btn-yes">Haan 🥲</button>
+          <button class="btn-pill btn-secondary" id="btn-no">Nahi</button>
+        </div>
+        <p class="funny-line" id="funny-line">Sach-sach batana 👀</p>
+      </div>
+    </section>
 
-  <!-- 5. STARRY 3D SPACE GALLERY -->
-  <section class="sec-stars" id="sec-stars">
-    <h2 class="space-heading">Memories in the Stars</h2>
-    <div class="space-gallery" id="space-gallery"></div>
-  </section>
+    <!-- SCREEN 4: FINAL CELEBRATION -->
+    <section class="screen" id="screen-4">
+      <div class="glass-card">
+        <div class="beating-emoji">💖</div>
+        <h2 class="final-heading">Mujhe pata hi tha! ✨</h2>
+        <div class="final-msg-box">Thik h</div>
+        <div class="final-actions">
+          <button class="btn-pill" id="btn-screenshot">📸 Screenshot le lo</button>
+          <button class="btn-pill btn-secondary" id="btn-replay">Phir se dekho 🔄</button>
+        </div>
+        <p class="from-tag">— Roshan ki taraf se 🌸</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">Ab phone se screenshot le kar bhej do 📸💖</div>
 
   <script>
-    const cfg = (typeof CONFIG !== "undefined" && CONFIG) ? CONFIG : {};
-    const fallback = cfg.fallbackImage || "photos1.jpg";
-    const safeSrc = (src) => src || fallback;
-
-    document.addEventListener("error", (e) => {
-      if (e.target.tagName === "IMG" && e.target.dataset.fb !== "1") {
-        e.target.dataset.fb = "1";
-        e.target.src = fallback;
-      }
-    }, true);
-
-    const photos = Array.isArray(cfg.photos) && cfg.photos.length
-      ? cfg.photos
-      : [{ src: fallback, caption: cfg.personName || "Sweety" }];
-
-    const personName = cfg.personName || "Sweety";
-    const fromAge = cfg.fromAge ?? 24;
-    const toAge = cfg.toAge ?? 25;
-    const greetingTitle = cfg.greetingTitle || "Happy Birthday";
-    const subMessage = cfg.subMessage || "May this year bring you closer to everything you're chasing.";
-    const sketchbookTitle = cfg.sketchbookTitle || "Sketchbook";
-
-    document.title = `${greetingTitle} ${personName}`;
-    document.getElementById("hero-title").innerHTML = `${greetingTitle}<span class="gold-name">${personName}</span>`;
-    document.getElementById("hero-sub").textContent = subMessage;
-    document.getElementById("cover-heading").textContent = sketchbookTitle;
-    document.getElementById("cover-thumb").src = safeSrc(photos[0].src);
-    document.getElementById("back-quote").textContent = `Always keep shining, ${personName} ✨`;
-
-    /* ---------- 1. COUNTDOWN + BALLOONS ---------- */
-    const secCountdown = document.getElementById("sec-countdown");
-    const digitEl = document.getElementById("big-digit");
-    const subEl = document.getElementById("count-sub");
-    const hbOverlay = document.getElementById("hb-overlay");
-
-    greetingTitle.split(" ").forEach((word) => {
-      const wSpan = document.createElement("span");
-      wSpan.className = "hb-word";
-      word.split("").forEach((ch) => {
-        const cSpan = document.createElement("span");
-        cSpan.className = "hb-letter";
-        cSpan.textContent = ch;
-        wSpan.appendChild(cSpan);
-      });
-      hbOverlay.appendChild(wSpan);
-    });
-
-    for (let i = 0; i < 20; i++) {
-      const sp = document.createElement("div");
-      sp.className = "spark-dot";
-      sp.style.left = `${34 + ((i * 19) % 32)}%`;
-      sp.style.top = `${36 + ((i * 23) % 28)}%`;
-      secCountdown.appendChild(sp);
-    }
-
-    const balloonPalette = ["#ef4444", "#fbbf24", "#22c55e", "#3b82f6", "#ec4899", "#a855f7", "#f97316"];
-    const balloonLefts = [7, 15, 24, 33, 42, 51, 60, 69, 78, 86, 92, 19, 47, 74];
-    const balloonDelays = [0.05, 0.35, 0.15, 0.55, 0.25, 0.65, 0.1, 0.45, 0.3, 0.6, 0.2, 0.75, 0.4, 0.5];
-
-    balloonLefts.forEach((leftPos, idx) => {
-      const col = balloonPalette[idx % balloonPalette.length];
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 64 115");
-      svg.classList.add("balloon-svg");
-      svg.style.left = `${leftPos}%`;
-      svg.style.setProperty("--bdelay", `${balloonDelays[idx]}s`);
-      svg.innerHTML = `
-        <ellipse cx="32" cy="34" rx="25" ry="31" fill="${col}"/>
-        <ellipse cx="23" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.35)" transform="rotate(-18 23 22)"/>
-        <polygon points="28,65 36,65 32,71" fill="${col}"/>
-        <path d="M32 71 Q28 88 33 102 T31 114" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-      `;
-      secCountdown.appendChild(svg);
-    });
-
-    let timers = [];
-    function clearIntroTimers() {
-      timers.forEach((id) => clearTimeout(id));
-      timers = [];
-    }
-
-    function playIntroSequence() {
-      clearIntroTimers();
-      digitEl.classList.remove("rolling", "ember-glow");
-      digitEl.textContent = toAge;
-      subEl.textContent = "COUNTING THE YEARS";
-      document.querySelectorAll(".spark-dot").forEach((s) => { s.style.opacity = "0"; });
-      document.querySelectorAll(".hb-letter").forEach((l) => l.classList.remove("in"));
-      document.querySelectorAll(".badge-icon").forEach((b) => b.classList.remove("in"));
-      document.querySelectorAll(".balloon-svg").forEach((b) => {
-        b.classList.remove("rise");
-        b.style.animationDelay = "0s";
-      });
-
-      timers.push(setTimeout(() => {
-        digitEl.classList.add("rolling");
-      }, 900));
-
-      timers.push(setTimeout(() => {
-        digitEl.classList.remove("rolling");
-        digitEl.textContent = fromAge;
-        digitEl.classList.add("ember-glow");
-        document.querySelectorAll(".spark-dot").forEach((s, i) => {
-          s.style.transition = "all 0.5s ease";
-          s.style.opacity = "0.95";
-          s.style.transform = `translate(${(i % 2 === 0 ? 1 : -1) * 20}px, ${((i % 3) - 1) * 18}px)`;
-        });
-      }, 1300));
-
-      timers.push(setTimeout(() => {
-        digitEl.classList.remove("ember-glow");
-        digitEl.textContent = toAge;
-        subEl.textContent = `HAPPY ${toAge}, ${String(personName).toUpperCase()}!`;
-        document.querySelectorAll(".spark-dot").forEach((s) => { s.style.opacity = "0"; });
-
-        document.querySelectorAll(".balloon-svg").forEach((b) => {
-          void b.offsetWidth;
-          b.style.animationDelay = b.style.getPropertyValue("--bdelay");
-          b.classList.add("rise");
-        });
-
-        document.querySelectorAll(".badge-icon").forEach((bdg, idx) => {
-          timers.push(setTimeout(() => bdg.classList.add("in"), 180 + idx * 140));
-        });
-
-        document.querySelectorAll(".hb-letter").forEach((ch, idx) => {
-          timers.push(setTimeout(() => ch.classList.add("in"), 220 + idx * 50));
-        });
-      }, 2700));
-    }
-
-    playIntroSequence();
-    document.getElementById("replay-btn").onclick = playIntroSequence;
-
-    /* ---------- 2. LOOPED FILMSTRIP RIBBON ---------- */
-    const filmNodes = document.getElementById("film-nodes");
-    const nodeCount = 19;
-    for (let i = 0; i < nodeCount; i++) {
-      const t = i / (nodeCount - 1);
-      const loopAngle = (t - 0.52) * Math.PI * 3.4;
-      const inLoop = Math.abs(t - 0.52) < 0.24 ? 1 : 0;
-      const xPct = 5 + t * 90 + inLoop * Math.cos(loopAngle) * 7.2;
-      const yPct = (74 - Math.sin(t * Math.PI * 1.35) * 30) + inLoop * Math.sin(loopAngle) * 23;
-      const deg = Math.cos(t * Math.PI * 2.2) * 18;
-      const item = photos[i % photos.length];
-
-      const cell = document.createElement("div");
-      cell.className = "film-cell";
-      cell.style.left = `${xPct}%`;
-      cell.style.top = `${yPct}%`;
-      cell.style.setProperty("--deg", `${deg}deg`);
-      cell.innerHTML = `<img src="${safeSrc(item.src)}" alt="${item.caption || ""}">`;
-      filmNodes.appendChild(cell);
-    }
-
-    /* ---------- 3. HEART-PINNED POLAROIDS ---------- */
-    const pBoard = document.getElementById("polaroid-board");
-    const polaroidObjs = [];
-    photos.forEach((p, idx) => {
-      const card = document.createElement("div");
-      card.className = "polaroid-card";
-      const deg = (idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 2);
-      card.style.setProperty("--rot", `${deg}deg`);
-      card.innerHTML = `
-        <svg class="heart-pin-svg" viewBox="0 0 32 32">
-          <path d="M16 28 C7 21 3 15 3 10.5 A6.5 6.5 0 0 1 16 8 A6.5 6.5 0 0 1 29 10.5 C29 15 25 21 16 28Z" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-        </svg>
-        <img src="${safeSrc(p.src)}" alt="${p.caption || ""}">
-        <div class="polaroid-caption">${p.caption || ""}</div>
-      `;
-      pBoard.appendChild(card);
-      polaroidObjs.push({ el: card, phase: idx * 0.9 });
-    });
-
-    /* ---------- 4. SPIRAL SKETCHBOOK ---------- */
-    const frontSpiral = document.getElementById("front-spiral");
-    for (let i = 0; i < 16; i++) {
-      const ring = document.createElement("div");
-      ring.className = "spiral-ring";
-      frontSpiral.appendChild(ring);
-    }
-
-    const spreads = Array.isArray(cfg.sketchbookPages) && cfg.sketchbookPages.length
-      ? cfg.sketchbookPages
-      : [{
-          leftNote: subMessage,
-          rightNote: photos.map((x) => x.caption).filter(Boolean).join(" • "),
-          leftPhotos: [photos[0].src],
-          rightPhotos: photos.slice(1, 3).map((x) => x.src)
-        }];
-
-    let viewMode = "front"; // "front" | "spread" | "back"
-    let spreadIndex = 0;
-
-    const frontCover = document.getElementById("front-cover");
-    const openSpread = document.getElementById("open-spread");
-    const backCover = document.getElementById("back-cover");
-    const spreadPages = document.getElementById("spread-pages");
-    const bookStatus = document.getElementById("book-status");
-
-    function updateBookUI() {
-      frontCover.style.display = viewMode === "front" ? "flex" : "none";
-      openSpread.classList.toggle("active", viewMode === "spread");
-      backCover.style.display = viewMode === "back" ? "flex" : "none";
-
-      if (viewMode === "front") {
-        bookStatus.textContent = "Front Cover (Tap cover to open)";
-      } else if (viewMode === "back") {
-        bookStatus.textContent = "Back Cover";
-      } else {
-        const sp = spreads[spreadIndex];
-        const lPics = (sp.leftPhotos || []).map((s, idx) =>
-          `<div class="scrap-photo-frame" style="--tilt:${idx % 2 === 0 ? -4 : 4}deg"><img src="${safeSrc(s)}" alt=""></div>`
-        ).join("");
-        const rPics = (sp.rightPhotos || []).map((s, idx) =>
-          `<div class="scrap-photo-frame" style="--tilt:${idx % 2 === 0 ? 5 : -3}deg"><img src="${safeSrc(s)}" alt=""></div>`
-        ).join("");
-
-        spreadPages.innerHTML = `
-          <div class="paper-sheet">
-            <p class="handwritten-note">${sp.leftNote || ""}</p>
-            <div class="scrap-photos">${lPics}</div>
-          </div>
-          <div class="paper-sheet">
-            <p class="handwritten-note">${sp.rightNote || ""}</p>
-            <div class="scrap-photos">${rPics}</div>
-          </div>
-        `;
-        bookStatus.textContent = `Page ${spreadIndex + 1} of ${spreads.length}`;
-      }
-    }
-
-    updateBookUI();
-    frontCover.onclick = () => { viewMode = "spread"; spreadIndex = 0; updateBookUI(); };
-    backCover.onclick = () => { viewMode = "front"; updateBookUI(); };
-    document.getElementById("btn-front").onclick = () => { viewMode = "front"; updateBookUI(); };
-    document.getElementById("btn-back").onclick = () => { viewMode = "back"; updateBookUI(); };
-    document.getElementById("btn-prev-pg").onclick = () => {
-      if (viewMode !== "spread") {
-        viewMode = "spread";
-        spreadIndex = spreads.length - 1;
-      } else if (spreadIndex > 0) {
-        spreadIndex--;
-      } else {
-        viewMode = "front";
-      }
-      updateBookUI();
-    };
-    document.getElementById("btn-next-pg").onclick = () => {
-      if (viewMode === "front") {
-        viewMode = "spread";
-        spreadIndex = 0;
-      } else if (viewMode === "spread" && spreadIndex < spreads.length - 1) {
-        spreadIndex++;
-      } else {
-        viewMode = "back";
-      }
-      updateBookUI();
+    const CONFIG = {
+      type: "Flirt",
+      naam: "phulan devi(vidyotma)",
+      meraNaam: "Roshan",
+      message: "kya hua, sachi me massage karna band ho gaya.",
+      sawaal: "itna bura hu, kya mai?",
+      haan: "Haan 🥲",
+      nahi: "Nahi",
+      finalMessage: "Thik h",
+      emojis: ["💖", "✨", "🌸"]
     };
 
-    /* ---------- 5. STARRY 3D PARALLAX SPACE GALLERY ---------- */
-    const secStars = document.getElementById("sec-stars");
-    for (let i = 0; i < 95; i++) {
-      const st = document.createElement("div");
-      st.className = "star-speck";
-      const sz = (i % 3) + 1.5;
-      st.style.width = `${sz}px`;
-      st.style.height = `${sz}px`;
-      st.style.left = `${(i * 41) % 100}%`;
-      st.style.top = `${(i * 59) % 100}%`;
-      st.style.animationDelay = `${(i % 7) * 0.4}s`;
-      secStars.appendChild(st);
-    }
+    const FUNNY_LINES = [
+      "Arre ruko, Nahi pe click mat karo! 🙈",
+      "Pakad ke dikhao toh maanu 😜",
+      "Nahi wala button sharma ke bhaag gaya 💨",
+      "Itni jaldi Nahi? Ek baar aur socho 🥺",
+      "Dekho Haan wala button kitna cute lag raha hai 👉",
+      "Button bhi jaanta hai sach kya hai 😂✨",
+      "Ab toh Haan dabana hi padega 💖"
+    ];
 
-    const spaceGallery = document.getElementById("space-gallery");
-    const spaceCards = [];
-    photos.forEach((p, idx) => {
-      const card = document.createElement("div");
-      card.className = "space-polaroid";
-      card.innerHTML = `<img src="${safeSrc(p.src)}" alt="${p.caption || ""}"><span>${p.caption || ""}</span>`;
-      spaceGallery.appendChild(card);
-      spaceCards.push({ el: card, idx });
-    });
+    let currentStep = 0;
+    let noCount = 0;
+    let continuousConfettiInterval = null;
+    let typewriterTimer = null;
 
-    function tiltSpace(nx, ny) {
-      spaceCards.forEach(({ el, idx }) => {
-        const depth = ((idx % 3) + 1) * 5;
-        el.style.setProperty("--rx", `${(-ny * depth).toFixed(1)}deg`);
-        el.style.setProperty("--ry", `${(nx * depth).toFixed(1)}deg`);
-        el.style.setProperty("--sy", `${(ny * depth * 1.4).toFixed(1)}px`);
+    const screens = [
+      document.getElementById('screen-1'),
+      document.getElementById('screen-2'),
+      document.getElementById('screen-3'),
+      document.getElementById('screen-4')
+    ];
+    const dots = document.querySelectorAll('.dot');
+
+    function setProgress(stepIndex) {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx <= stepIndex);
       });
     }
 
-    secStars.addEventListener("mousemove", (e) => {
-      const r = secStars.getBoundingClientRect();
-      tiltSpace(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
-    });
-
-    secStars.addEventListener("touchmove", (e) => {
-      if (!e.touches.length) return;
-      const r = secStars.getBoundingClientRect();
-      const t = e.touches[0];
-      tiltSpace(((t.clientX - r.left) / r.width - 0.5) * 2, ((t.clientY - r.top) / r.height - 0.5) * 2);
-    }, { passive: true });
-
-    let tick = 0;
-    setInterval(() => {
-      tick += 0.08;
-      polaroidObjs.forEach(({ el, phase }) => {
-        el.style.setProperty("--floatY", `${(Math.sin(tick + phase) * 5).toFixed(1)}px`);
-      });
-    }, 60);
-  </script>
-</body>
-</html>
+    function showScreen(index) {
+      currentStep = index;
+      screens.forEach((sc, idx) => {
+        sc.
