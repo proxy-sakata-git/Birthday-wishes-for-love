@@ -152,6 +152,7 @@
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.8);
       box-shadow: 0 4px 16px rgba(168, 85, 247, 0.12);
+      pointer-events: none;
     }
 
     .dot {
@@ -192,13 +193,15 @@
       justify-content: center;
       opacity: 0;
       visibility: hidden;
+      pointer-events: none;
       transform: translateY(18px) scale(0.97);
-      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
     }
 
     .screen.active {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
       transform: translateY(0) scale(1);
     }
 
@@ -255,6 +258,7 @@
       );
       transform: skewX(-25deg);
       animation: btnShine 3.2s infinite ease-in-out;
+      pointer-events: none;
     }
 
     @keyframes btnShine {
@@ -284,6 +288,8 @@
       align-items: center;
       justify-content: flex-end;
       cursor: pointer;
+      touch-action: manipulation;
+      z-index: 5;
     }
 
     .gift-wrapper {
@@ -292,6 +298,7 @@
       height: 126px;
       animation: giftWobble 2.2s ease-in-out infinite;
       transform-origin: bottom center;
+      pointer-events: none;
     }
 
     @keyframes giftWobble {
@@ -350,7 +357,6 @@
       z-index: 2;
     }
 
-    /* Ribbon */
     .gift-box::before {
       content: '';
       position: absolute;
@@ -362,7 +368,6 @@
       background: linear-gradient(180deg, #fde047, #eab308);
     }
 
-    /* Shine across gift box */
     .gift-box::after {
       content: '';
       position: absolute;
@@ -387,6 +392,7 @@
       background: radial-gradient(ellipse at center, rgba(147, 51, 234, 0.34) 0%, transparent 72%);
       margin-top: 8px;
       animation: shadowPulse 2.2s ease-in-out infinite;
+      pointer-events: none;
     }
 
     @keyframes shadowPulse {
@@ -394,7 +400,6 @@
       30% { transform: scale(1.1); opacity: 1; }
     }
 
-    /* Opened State */
     .gift-stage.opened .gift-wrapper {
       animation: none;
     }
@@ -421,6 +426,7 @@
       padding: 6px 16px;
       border-radius: 999px;
       margin-top: 6px;
+      cursor: pointer;
       animation: pulseHint 1.6s infinite ease-in-out;
     }
 
@@ -642,7 +648,7 @@
 
     <!-- SCREEN 1: GIFT BOX -->
     <section class="screen active" id="screen-1">
-      <div class="glass-card">
+      <div class="glass-card" id="gift-card">
         <div class="gift-stage" id="gift-stage" role="button" tabindex="0" aria-label="Gift box kholo">
           <div class="gift-wrapper">
             <div class="gift-lid">
@@ -744,4 +750,248 @@
     function showScreen(index) {
       currentStep = index;
       screens.forEach((sc, idx) => {
-        sc.
+        sc.classList.toggle('active', idx === index);
+      });
+      setProgress(index);
+    }
+
+    // Floating background emojis
+    const emojiContainer = document.getElementById('floating-emojis');
+    function spawnFloatingEmoji() {
+      const el = document.createElement('span');
+      el.className = 'f-emoji';
+      el.textContent = CONFIG.emojis[Math.floor(Math.random() * CONFIG.emojis.length)];
+      el.style.left = Math.random() * 94 + 'vw';
+      el.style.fontSize = (18 + Math.random() * 16) + 'px';
+      const duration = 7 + Math.random() * 6;
+      el.style.animationDuration = duration + 's';
+      emojiContainer.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }
+    for (let i = 0; i < 8; i++) setTimeout(spawnFloatingEmoji, i * 450);
+    setInterval(spawnFloatingEmoji, 1100);
+
+    // Big Confetti Burst (safe even if CDN is slow)
+    function fireBigConfetti() {
+      try {
+        if (typeof confetti !== 'function') return;
+        const colors = ['#ec4899', '#a855f7', '#3b82f6', '#f472b6', '#fde047'];
+        confetti({
+          particleCount: 95,
+          spread: 80,
+          origin: { y: 0.58 },
+          colors
+        });
+        setTimeout(() => {
+          confetti({
+            particleCount: 55,
+            angle: 60,
+            spread: 65,
+            origin: { x: 0, y: 0.65 },
+            colors
+          });
+          confetti({
+            particleCount: 55,
+            angle: 120,
+            spread: 65,
+            origin: { x: 1, y: 0.65 },
+            colors
+          });
+        }, 180);
+      } catch (err) {
+        // Ignore confetti errors so screen transition always runs
+      }
+    }
+
+    // SCREEN 1: Tap Gift Box
+    const giftStage = document.getElementById('gift-stage');
+    const tapHint = document.getElementById('tap-hint');
+    let giftOpened = false;
+    let lastTriggerTime = 0;
+
+    function openGiftBox() {
+      const now = Date.now();
+      if (now - lastTriggerTime < 250) return;
+      lastTriggerTime = now;
+
+      if (giftOpened || currentStep !== 0) return;
+      giftOpened = true;
+      giftStage.classList.add('opened');
+      tapHint.textContent = "Khul gaya! 🎉";
+      fireBigConfetti();
+
+      setTimeout(() => {
+        showScreen(1);
+        startTypewriter();
+      }, 850);
+    }
+
+    giftStage.addEventListener('click', openGiftBox);
+    tapHint.addEventListener('click', openGiftBox);
+    giftStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openGiftBox();
+      }
+    });
+
+    // SCREEN 2: Typewriter Effect
+    const twText = document.getElementById('typewriter-text');
+    const btnNext2 = document.getElementById('btn-next-2');
+
+    function startTypewriter() {
+      clearInterval(typewriterTimer);
+      twText.textContent = '';
+      btnNext2.classList.remove('visible');
+      let i = 0;
+      const fullText = CONFIG.message;
+
+      typewriterTimer = setInterval(() => {
+        if (i < fullText.length) {
+          twText.textContent += fullText.charAt(i);
+          i++;
+        } else {
+          clearInterval(typewriterTimer);
+          btnNext2.classList.add('visible');
+        }
+      }, 52);
+    }
+
+    btnNext2.addEventListener('click', () => {
+      showScreen(2);
+    });
+
+    // SCREEN 3: Dodging NO Button (Never overlaps card)
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const funnyLine = document.getElementById('funny-line');
+    const questionCard = document.getElementById('question-card');
+
+    function moveNoButton(e) {
+      if (e) e.preventDefault();
+      noCount++;
+
+      funnyLine.textContent = FUNNY_LINES[(noCount - 1) % FUNNY_LINES.length];
+
+      const scale = Math.min(1 + noCount * 0.11, 1.65);
+      btnYes.style.transform = `scale(${scale})`;
+
+      if (btnNo.parentElement !== document.body) {
+        const rect = btnNo.getBoundingClientRect();
+        document.body.appendChild(btnNo);
+        btnNo.style.position = 'fixed';
+        btnNo.style.left = rect.left + 'px';
+        btnNo.style.top = rect.top + 'px';
+      }
+
+      const cardRect = questionCard.getBoundingClientRect();
+      const btnW = btnNo.offsetWidth || 96;
+      const btnH = btnNo.offsetHeight || 48;
+      const pad = 16;
+      const topSafe = 72;
+
+      const maxX = window.innerWidth - btnW - pad;
+      const maxY = window.innerHeight - btnH - pad;
+
+      const zones = [];
+      if (cardRect.top - topSafe - btnH > 12) {
+        zones.push({
+          minY: topSafe,
+          maxY: cardRect.top - btnH - 12
+        });
+      }
+      if (maxY - (cardRect.bottom + 12) > 12) {
+        zones.push({
+          minY: cardRect.bottom + 12,
+          maxY: maxY
+        });
+      }
+
+      let targetX = pad + Math.random() * Math.max(10, maxX - pad);
+      let targetY;
+
+      if (zones.length > 0) {
+        const chosenZone = zones[Math.floor(Math.random() * zones.length)];
+        targetY = chosenZone.minY + Math.random() * Math.max(4, chosenZone.maxY - chosenZone.minY);
+      } else {
+        targetY = topSafe + Math.random() * Math.max(10, maxY - topSafe);
+        targetX = Math.random() > 0.5 ? pad : Math.max(pad, maxX);
+      }
+
+      btnNo.style.left = Math.round(targetX) + 'px';
+      btnNo.style.top = Math.round(targetY) + 'px';
+    }
+
+    ['touchstart', 'mouseenter', 'click'].forEach((evt) => {
+      btnNo.addEventListener(evt, moveNoButton, { passive: false });
+    });
+
+    // SCREEN 4: YES Clicked -> Continuous Confetti
+    function startContinuousConfetti() {
+      try {
+        if (typeof confetti !== 'function') return;
+        fireBigConfetti();
+        clearInterval(continuousConfettiInterval);
+        const colors = ['#ec4899', '#a855f7', '#3b82f6', '#f472b6', '#fde047'];
+
+        continuousConfettiInterval = setInterval(() => {
+          confetti({
+            particleCount: 16,
+            angle: 65,
+            spread: 55,
+            origin: { x: 0, y: 0.7 },
+            colors
+          });
+          confetti({
+            particleCount: 16,
+            angle: 115,
+            spread: 55,
+            origin: { x: 1, y: 0.7 },
+            colors
+          });
+        }, 650);
+      } catch (err) {}
+    }
+
+    btnYes.addEventListener('click', () => {
+      btnNo.style.display = 'none';
+      showScreen(3);
+      setProgress(4);
+      startContinuousConfetti();
+    });
+
+    // Screenshot Toast
+    const toast = document.getElementById('toast');
+    let toastTimeout = null;
+    document.getElementById('btn-screenshot').addEventListener('click', () => {
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 3200);
+    });
+
+    // Replay Everything
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      clearInterval(continuousConfettiInterval);
+      giftOpened = false;
+      lastTriggerTime = 0;
+      noCount = 0;
+
+      giftStage.classList.remove('opened');
+      tapHint.textContent = "Box pe tap karo ✨";
+
+      btnYes.style.transform = 'scale(1)';
+      funnyLine.textContent = "Sach-sach batana 👀";
+      const choiceRow = document.getElementById('choice-row');
+      if (btnNo.parentElement !== choiceRow) {
+        choiceRow.appendChild(btnNo);
+      }
+      btnNo.style.position = '';
+      btnNo.style.left = '';
+      btnNo.style.top = '';
+      btnNo.style.display = 'inline-flex';
+
+      showScreen(0);
+    });
+  </script>
+</body>
+</html>
